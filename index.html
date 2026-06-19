@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNC / sUNC Documentation — Roblox Executor API Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+--bg:#08090b;
+--bg-alt:#0c0d10;
+--bg-card:#101114;
+--bg-hover:#16181c;
+--border:#1c1e23;
+--border-light:#2a2d34;
+--text:#f4f4f5;
+--text-dim:#a1a1aa;
+--text-faint:#71717a;
+--accent:#7c8cff;
+--accent-strong:#6172f3;
+--accent-dim:#39406b;
+--accent-soft:rgba(124,140,255,.1);
+--green:#3ecf9a;
+--red:#f0616d;
+--yellow:#e8b84b;
+--purple:#b07ce8;
+--orange:#e0935a;
+--code-bg:#0a0b0d;
+--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -8px rgba(0,0,0,.5);
+--mono:'JetBrains Mono','SFMono-Regular',Consolas,Menlo,monospace;
+--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+background:var(--bg);
+color:var(--text);
+font-family:var(--sans);
+font-size:15px;
+line-height:1.6;
+font-feature-settings:'cv02','cv03','cv04','cv11';
+-webkit-font-smoothing:antialiased;
+text-rendering:optimizeLegibility;
+}
+[data-lucide],svg.lucide{width:1em;height:1em;stroke-width:2;display:inline-block;vertical-align:middle;flex-shrink:0}
+::selection{background:var(--accent-dim);color:#fff}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border-light);border-radius:6px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:#3d4757}
+
+.app{display:flex;min-height:100vh}
+
+.sidebar{
+width:288px;
+flex-shrink:0;
+background:var(--bg-alt);
+border-right:1px solid var(--border);
+height:100vh;
+position:sticky;
+top:0;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+}
+.sidebar-head{
+padding:20px 22px 14px;
+border-bottom:1px solid var(--border);
+position:sticky;
+top:0;
+background:var(--bg-alt);
+z-index:5;
+}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--text)}
+.logo-mark{
+width:34px;height:34px;border-radius:9px;
+background:var(--accent-soft);
+border:1px solid var(--border-light);
+display:flex;align-items:center;justify-content:center;
+color:var(--accent);font-size:18px;
+}
+.logo-text b{font-size:15.5px;letter-spacing:-.2px;display:block;font-weight:700}
+.logo-text span{font-size:10.5px;color:var(--text-faint);letter-spacing:.4px;text-transform:uppercase;font-weight:500}
+.search-wrap{margin-top:14px;position:relative}
+#search{
+width:100%;
+background:var(--code-bg);
+border:1px solid var(--border-light);
+color:var(--text);
+padding:9px 12px 9px 34px;
+border-radius:8px;
+font-size:13px;
+font-family:var(--sans);
+outline:none;
+transition:border-color .15s;
+}
+#search:focus{border-color:var(--accent)}
+#search::placeholder{color:var(--text-faint)}
+.search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-faint);pointer-events:none}
+.nav{padding:10px 12px 40px;flex:1}
+.nav-group{margin-bottom:4px}
+.nav-cat{
+display:flex;align-items:center;justify-content:space-between;
+padding:7px 12px;
+font-size:11px;
+font-weight:700;
+letter-spacing:.7px;
+text-transform:uppercase;
+color:var(--text-faint);
+cursor:pointer;
+user-select:none;
+border-radius:6px;
+margin-top:6px;
+}
+.nav-cat:hover{color:var(--text-dim);background:var(--bg-hover)}
+.nav-cat .cnt{font-weight:600;color:var(--text-faint);background:var(--bg-card);padding:1px 7px;border-radius:10px;font-size:10px}
+.nav-items{display:block}
+.nav-items.collapsed{display:none}
+.nav-link{
+display:block;
+padding:5px 12px 5px 18px;
+color:var(--text-dim);
+text-decoration:none;
+font-size:13px;
+font-family:var(--mono);
+border-radius:6px;
+border-left:2px solid transparent;
+transition:all .12s;
+white-space:nowrap;
+overflow:hidden;
+text-overflow:ellipsis;
+}
+.nav-link:hover{background:var(--bg-hover);color:var(--text)}
+.nav-link.active{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:500}
+
+.main{flex:1;min-width:0}
+.topbar{
+height:58px;
+border-bottom:1px solid var(--border);
+display:flex;align-items:center;
+padding:0 32px;
+gap:18px;
+position:sticky;top:0;
+background:rgba(10,12,16,.85);
+backdrop-filter:blur(10px);
+z-index:10;
+}
+.menu-btn{display:none;background:none;border:1px solid var(--border-light);color:var(--text);width:38px;height:38px;border-radius:8px;cursor:pointer;font-size:18px;align-items:center;justify-content:center}
+.crumb{font-size:13px;color:var(--text-faint);font-family:var(--mono)}
+.crumb b{color:var(--text-dim);font-weight:500}
+.topbar-spacer{flex:1}
+.topbar-links{display:flex;gap:6px;align-items:center}
+.tlink{
+font-size:12.5px;color:var(--text-dim);text-decoration:none;
+padding:6px 12px;border-radius:8px;transition:all .12s;
+border:1px solid transparent;
+display:inline-flex;align-items:center;gap:6px;font-weight:500;
+}
+.tlink [data-lucide]{font-size:14px;opacity:.8}
+.tlink:hover{background:var(--bg-hover);color:var(--text);border-color:var(--border)}
+.brand-ico{display:block;opacity:.85}
+@media(max-width:760px){.topbar-links .tlink{display:none}}
+
+.content{max-width:920px;margin:0 auto;padding:38px 40px 120px}
+
+.hero{
+margin-bottom:48px;
+padding-bottom:36px;
+border-bottom:1px solid var(--border);
+}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;
+letter-spacing:.3px;color:var(--accent);background:var(--accent-soft);
+border:1px solid var(--border-light);padding:5px 12px;border-radius:20px;margin-bottom:18px}
+.hero-eyebrow [data-lucide]{font-size:14px}
+.hero h1{font-size:42px;font-weight:800;letter-spacing:-1.2px;margin-bottom:16px;line-height:1.1;color:#fafafa}
+.hero h1 .grad{color:var(--accent)}
+.hero p{font-size:16.5px;color:var(--text-dim);max-width:680px;margin-bottom:10px;line-height:1.65}
+.hero-badges{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.badge{
+display:inline-flex;align-items:center;gap:7px;
+font-size:12px;font-weight:600;
+padding:6px 13px;border-radius:20px;
+border:1px solid var(--border-light);
+background:var(--bg-card);
+color:var(--text-dim);
+}
+.badge.live{color:var(--green);border-color:rgba(78,201,168,.3)}
+.badge.dead{color:var(--red);border-color:rgba(224,108,117,.3)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.dot.pulse{animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0}
+@media(max-width:640px){.compare{grid-template-columns:1fr}}
+.cmp-card{
+background:var(--bg-card);
+border:1px solid var(--border);
+border-radius:14px;
+padding:22px 24px;
+}
+.cmp-card h3{font-size:18px;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+.cmp-card .tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:2px 8px;border-radius:5px}
+.tag.alive{background:rgba(78,201,168,.15);color:var(--green)}
+.tag.gone{background:rgba(224,108,117,.15);color:var(--red)}
+.cmp-card p{font-size:13.5px;color:var(--text-dim);margin-bottom:14px}
+.cmp-card ul{list-style:none;font-size:13px}
+.cmp-card li{padding:5px 0 5px 22px;position:relative;color:var(--text-dim)}
+.cmp-card li::before{content:'';position:absolute;left:4px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:30px 0}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:18px 16px;text-align:left;position:relative;overflow:hidden;transition:border-color .15s}
+.stat:hover{border-color:var(--border-light)}
+.stat b{font-size:27px;display:block;color:#fafafa;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.6px;font-weight:500}
+
+.cat-section{margin-bottom:60px;scroll-margin-top:72px}
+.cat-header{
+display:flex;align-items:center;gap:14px;
+margin-bottom:8px;
+padding-bottom:14px;
+}
+.cat-icon{
+width:42px;height:42px;border-radius:11px;
+display:flex;align-items:center;justify-content:center;
+font-size:20px;flex-shrink:0;color:var(--accent);
+background:var(--accent-soft);border:1px solid var(--border-light);
+}
+.cat-icon [data-lucide]{stroke-width:2}
+.cat-title h2{font-size:25px;font-weight:700;letter-spacing:-.5px;color:#fafafa}
+.cat-title p{font-size:13.5px;color:var(--text-faint);margin-top:2px}
+
+.fn{
+background:var(--bg-card);
+border:1px solid var(--border);
+border-radius:13px;
+margin-bottom:18px;
+overflow:hidden;
+scroll-margin-top:74px;
+transition:border-color .15s;
+}
+.fn:hover{border-color:var(--border-light)}
+.fn-head{
+padding:18px 22px;
+display:flex;align-items:flex-start;justify-content:space-between;
+gap:16px;
+cursor:pointer;
+user-select:none;
+}
+.fn-head:hover{background:var(--bg-hover)}
+.fn-name{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fn-name .ret{color:var(--text-faint);font-size:13px;font-weight:400}
+.fn-tags{display:flex;gap:6px;flex-shrink:0;align-items:center}
+.ftag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:3px 8px;border-radius:5px;white-space:nowrap}
+.ftag.unc{background:var(--accent-soft);color:var(--accent)}
+.ftag.sunc{background:rgba(198,120,221,.15);color:var(--purple)}
+.ftag.yield{background:rgba(229,192,123,.15);color:var(--yellow)}
+.ftag.unsafe{background:rgba(224,108,117,.13);color:var(--red)}
+.ftag.optional{background:rgba(107,115,131,.15);color:var(--text-faint)}
+.alias-inline{font-size:11.5px;font-weight:400;color:var(--text-faint);font-family:var(--mono)}
+.alias-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.alias-row code{color:var(--orange)}
+.chevron{color:var(--text-faint);transition:transform .2s;flex-shrink:0;font-size:13px;margin-top:3px}
+.fn.open .chevron{transform:rotate(90deg)}
+.fn-body{display:none;padding:0 22px 22px;border-top:1px solid var(--border)}
+.fn.open .fn-body{display:block}
+.fn-desc{font-size:14px;color:var(--text-dim);margin:18px 0}
+.fn-section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--text-faint);margin:20px 0 9px}
+
+pre{
+background:var(--code-bg);
+border:1px solid var(--border);
+border-radius:9px;
+padding:15px 17px;
+overflow-x:auto;
+font-family:var(--mono);
+font-size:13px;
+line-height:1.65;
+position:relative;
+}
+pre code{font-family:var(--mono);white-space:pre;color:#c8d0dc}
+code.inline{
+font-family:var(--mono);
+background:var(--code-bg);
+border:1px solid var(--border);
+padding:1px 6px;
+border-radius:5px;
+font-size:13px;
+color:var(--green);
+}
+.copy-btn{
+position:absolute;top:8px;right:8px;
+background:var(--bg-hover);border:1px solid var(--border-light);
+color:var(--text-faint);font-size:11px;padding:4px 10px;border-radius:6px;
+cursor:pointer;opacity:0;transition:opacity .15s;font-family:var(--sans);
+}
+pre:hover .copy-btn{opacity:1}
+.copy-btn:hover{color:var(--text);background:var(--border)}
+.copy-btn.done{color:var(--green)}
+
+.k{color:var(--purple)}
+.s{color:var(--green)}
+.n{color:var(--orange)}
+.c{color:var(--text-faint);font-style:italic}
+.f{color:var(--accent)}
+.b{color:var(--yellow)}
+.g{color:#56b6c2}
+
+.ptable{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.ptable th{background:var(--bg-alt);text-align:left;padding:9px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text-faint);font-weight:700;border-bottom:1px solid var(--border)}
+.ptable td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--text-dim);vertical-align:top}
+.ptable tr:last-child td{border-bottom:none}
+.ptable td:first-child{font-family:var(--mono);color:var(--green);white-space:nowrap}
+.ptable td .ptype{color:var(--text-faint);font-family:var(--mono);font-size:12px}
+
+.note{
+border-left:3px solid var(--accent);
+background:var(--accent-soft);
+padding:11px 16px;border-radius:0 8px 8px 0;
+font-size:13px;color:var(--text-dim);margin:14px 0;
+}
+.note.warn{border-color:var(--yellow);background:rgba(229,192,123,.07)}
+.note.danger{border-color:var(--red);background:rgba(224,108,117,.07)}
+.note b{color:var(--text)}
+
+.sources{
+background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+padding:26px 28px;margin:30px 0 0;
+}
+.sources h3{font-size:18px;margin-bottom:6px;display:flex;align-items:center;gap:9px;letter-spacing:-.3px}
+.sources h3 [data-lucide]{color:var(--accent);font-size:19px}
+.sources p{font-size:13.5px;color:var(--text-dim);margin-bottom:18px}
+.src-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.src-grid{grid-template-columns:1fr}}
+.src{
+display:flex;align-items:center;gap:13px;
+padding:14px 16px;border:1px solid var(--border-light);border-radius:10px;
+text-decoration:none;color:var(--text);transition:all .15s;background:var(--bg-alt);
+}
+.src:hover{border-color:var(--accent);background:var(--bg-hover);transform:translateY(-1px)}
+.src-ico{width:38px;height:38px;border-radius:9px;background:var(--code-bg);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.src b{font-size:14px;display:block;margin-bottom:2px}
+.src span{font-size:11.5px;color:var(--text-faint);font-family:var(--mono)}
+
+footer{
+border-top:1px solid var(--border);
+padding:30px 0 0;margin-top:48px;
+text-align:center;font-size:12.5px;color:var(--text-faint);
+}
+footer a{color:var(--text-dim);text-decoration:none}
+footer a:hover{color:var(--accent)}
+
+.no-results{display:none;text-align:center;padding:60px 20px;color:var(--text-faint)}
+.no-results.show{display:block}
+.no-results .big{font-size:48px;margin-bottom:12px}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:90}
+
+.det-btn{
+background:var(--accent-strong);
+color:#fff;border:none;font-size:12.5px;font-family:var(--sans);
+padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;
+letter-spacing:.1px;transition:background .15s,transform .1s;display:flex;align-items:center;gap:7px;
+box-shadow:0 1px 2px rgba(0,0,0,.3);
+}
+.det-btn [data-lucide]{font-size:15px}
+.det-btn:hover{background:var(--accent)}
+.det-btn:active{transform:translateY(1px)}
+
+.det-panel{
+position:fixed;inset:0;z-index:200;display:flex;align-items:stretch;
+pointer-events:none;
+}
+.det-panel.open{pointer-events:all}
+.det-panel.open .det-backdrop{opacity:1}
+.det-panel.open .det-drawer{transform:translateX(0)}
+.det-backdrop{
+flex:1;background:rgba(0,0,0,.65);opacity:0;
+transition:opacity .3s;cursor:pointer;
+}
+.det-drawer{
+width:min(680px,100vw);
+background:var(--bg-alt);
+border-left:1px solid var(--border);
+display:flex;flex-direction:column;
+transform:translateX(100%);
+transition:transform .32s cubic-bezier(.22,1,.36,1);
+overflow:hidden;
+}
+.det-head{
+padding:22px 28px 18px;
+border-bottom:1px solid var(--border);
+display:flex;align-items:center;gap:14px;
+flex-shrink:0;
+}
+.det-head-ico{
+width:40px;height:40px;border-radius:10px;flex-shrink:0;
+background:var(--accent-soft);border:1px solid var(--border-light);color:var(--accent);
+display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.det-head-text h2{font-size:17px;font-weight:700;margin-bottom:2px;letter-spacing:-.3px}
+.det-head-text p{font-size:12.5px;color:var(--text-faint);line-height:1.5}
+.det-close{margin-left:auto;background:none;border:1px solid var(--border-light);color:var(--text-dim);
+width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:18px;
+display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.det-close:hover{border-color:var(--red);color:var(--red)}
+.det-body{flex:1;overflow-y:auto;padding:24px 28px 36px;display:flex;flex-direction:column;gap:20px}
+
+.det-drop{
+border:1.5px dashed var(--border-light);border-radius:14px;
+padding:38px 30px;text-align:center;cursor:pointer;transition:all .2s;
+background:var(--bg-card);position:relative;
+}
+.det-drop:hover{border-color:#373a42}
+.det-drop.drag-over{border-color:var(--accent);background:var(--accent-soft)}
+.det-drop input[type=file]{display:none}
+.det-drop-ico{font-size:32px;margin-bottom:14px;color:var(--text-faint);line-height:1}
+.det-drop.drag-over .det-drop-ico{color:var(--accent)}
+.det-drop h3{font-size:14.5px;font-weight:600;margin-bottom:6px}
+.det-drop h3 code{font-family:var(--mono);font-size:12.5px;background:var(--code-bg);border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--accent)}
+.det-drop p{font-size:13px;color:var(--text-faint)}
+.det-drop .det-drop-btn{
+display:inline-flex;align-items:center;gap:7px;margin-top:16px;
+background:var(--bg-hover);border:1px solid var(--border-light);
+color:var(--text-dim);padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;
+cursor:pointer;transition:all .12s;
+}
+.det-drop .det-drop-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+.det-files{display:flex;flex-direction:column;gap:8px}
+.det-files:empty{display:none}
+.det-file-chip{
+display:flex;align-items:center;gap:11px;
+background:var(--bg-card);border:1px solid var(--border);border-radius:10px;
+padding:10px 12px 10px 14px;
+}
+.det-file-ico{color:var(--accent);font-size:16px;flex-shrink:0;display:flex}
+.det-file-meta{min-width:0;flex:1}
+.det-file-name{font-size:13px;font-weight:500;font-family:var(--mono);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.det-file-size{font-size:11px;color:var(--text-faint);margin-top:1px}
+.det-file-remove{
+background:none;border:none;color:var(--text-faint);cursor:pointer;
+width:28px;height:28px;border-radius:7px;flex-shrink:0;
+display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .12s;
+}
+.det-file-remove:hover{background:var(--bg-hover);color:var(--red)}
+
+.det-or{
+display:flex;align-items:center;gap:12px;color:var(--text-faint);font-size:12px;
+text-transform:uppercase;letter-spacing:.5px;font-weight:500;
+}
+.det-or::before,.det-or::after{content:"";flex:1;height:1px;background:var(--border)}
+
+.det-textarea{
+width:100%;min-height:130px;background:var(--code-bg);
+border:1px solid var(--border-light);color:var(--text);
+padding:13px 15px;border-radius:10px;font-family:var(--mono);
+font-size:12.5px;line-height:1.6;resize:vertical;outline:none;
+transition:border-color .15s;
+}
+.det-textarea:focus{border-color:var(--accent)}
+.det-textarea::placeholder{color:var(--text-faint)}
+
+.det-actions{display:flex;gap:10px}
+.det-scan{
+background:var(--accent-strong);
+color:#fff;border:none;padding:11px 20px;border-radius:9px;
+font-size:14px;font-weight:600;font-family:var(--sans);cursor:pointer;
+transition:background .15s,transform .1s;display:inline-flex;align-items:center;gap:8px;
+box-shadow:0 1px 2px rgba(0,0,0,.3);
+}
+.det-scan [data-lucide]{font-size:16px}
+.det-scan:hover{background:var(--accent)}
+.det-scan:active{transform:translateY(1px)}
+.det-clear{
+background:none;border:1px solid var(--border-light);color:var(--text-dim);
+padding:10px 18px;border-radius:9px;font-size:14px;font-family:var(--sans);cursor:pointer;
+transition:all .12s;
+}
+.det-clear:hover{border-color:var(--border);color:var(--text)}
+
+.det-results{display:none;flex-direction:column;gap:16px}
+.det-results.show{display:flex}
+
+.det-summary{
+background:var(--bg-card);border:1px solid var(--border);border-radius:12px;
+padding:18px 20px;display:flex;align-items:center;gap:16px;
+}
+.det-summary-ico{
+width:44px;height:44px;border-radius:10px;flex-shrink:0;
+display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+.det-summary-ico.green{background:rgba(62,207,154,.1);border:1px solid rgba(62,207,154,.25);color:var(--green)}
+.det-summary-ico.yellow{background:rgba(232,184,75,.1);border:1px solid rgba(232,184,75,.25);color:var(--yellow)}
+.det-summary-ico.red{background:rgba(240,97,109,.1);border:1px solid rgba(240,97,109,.25);color:var(--red)}
+.det-summary h3{font-size:15px;font-weight:700;margin-bottom:3px}
+.det-summary p{font-size:13px;color:var(--text-dim)}
+
+.det-fn-list{
+background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+}
+.det-fn-list-head{
+padding:13px 18px;border-bottom:1px solid var(--border);
+font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+color:var(--text-faint);display:flex;align-items:center;gap:8px;
+}
+.det-fn-item{
+display:flex;align-items:center;gap:12px;
+padding:10px 18px;border-bottom:1px solid var(--border);transition:background .12s;
+}
+.det-fn-item:last-child{border-bottom:none}
+.det-fn-item:hover{background:var(--bg-hover)}
+.det-fn-name{font-family:var(--mono);font-size:13px;color:var(--green);font-weight:600}
+.det-fn-cat{font-size:11px;color:var(--text-faint);background:var(--bg-alt);
+padding:2px 8px;border-radius:10px;border:1px solid var(--border);white-space:nowrap}
+.det-fn-tags{display:flex;gap:5px;margin-left:auto}
+.det-fn-src{font-size:10.5px;color:var(--accent);font-family:var(--mono);
+background:var(--accent-soft);padding:1px 7px;border-radius:6px;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis;max-width:140px}
+
+.det-script-wrap{
+background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+}
+.det-script-head{
+padding:13px 18px;border-bottom:1px solid var(--border);
+display:flex;align-items:center;gap:10px;
+}
+.det-script-head span{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text-faint)}
+.det-script-copy{
+margin-left:auto;background:var(--bg-hover);border:1px solid var(--border-light);
+color:var(--text-dim);font-size:11.5px;padding:5px 11px;border-radius:7px;
+cursor:pointer;font-family:var(--sans);transition:all .12s;
+display:inline-flex;align-items:center;gap:5px;
+}
+.det-script-copy [data-lucide]{font-size:13px}
+.det-script-copy:hover{border-color:var(--accent);color:var(--accent)}
+.det-script-copy.done{color:var(--green);border-color:var(--green)}
+.det-script-code{
+padding:18px 20px;font-family:var(--mono);font-size:12.5px;
+line-height:1.65;overflow-x:auto;white-space:pre;color:#c8d0dc;
+max-height:340px;overflow-y:auto;
+}
+@media(max-width:900px){
+.menu-btn{display:flex;align-items:center;justify-content:center}
+.sidebar{position:fixed;left:0;top:0;z-index:100;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--shadow)}
+.sidebar.open{transform:translateX(0)}
+.overlay.show{display:block}
+.content{padding:28px 20px 100px}
+.hero h1{font-size:29px}
+.topbar{padding:0 18px}
+}
+</style>
+<!-- Code injected by Five-server -->
+  <script async data-id="five-server" data-file="c:\Users\user\Downloads\dashboard (13)\dashboard\index.html" type="application/javascript" src="/fiveserver.js"></script>
+  </head>
+<body>
+<div class="overlay" id="overlay"></div>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+<div class="sidebar-head">
+<a href="#top" class="logo">
+<div class="logo-mark"><i data-lucide="terminal-square"></i></div>
+<div class="logo-text"><b>UNC&nbsp;/&nbsp;sUNC</b><span>Executor API Docs</span></div>
+</a>
+<div class="search-wrap">
+<span class="search-ico">
+<i data-lucide="search"></i>
+</span>
+<input type="text" id="search" placeholder="Search functions… (e.g. hookfunction)" autocomplete="off">
+</div>
+</div>
+<nav class="nav" id="nav"></nav>
+</aside>
+
+<main class="main">
+<div class="topbar">
+<button class="menu-btn" id="menuBtn"><i data-lucide="menu"></i></button>
+<div class="crumb"><b>docs</b> / <span id="crumbCat">overview</span></div>
+<div class="topbar-spacer"></div>
+<div class="topbar-links">
+<a class="tlink" href="https://docs.sunc.su/" target="_blank" rel="noopener"><i data-lucide="book-open"></i> sUNC Docs</a>
+<a class="tlink" href="https://github.com/unified-naming-convention/NamingStandard" target="_blank" rel="noopener"><img class="brand-ico" src="https://cdn.simpleicons.org/github/a1a1aa" alt="" width="14" height="14"> GitHub</a>
+<button class="det-btn" id="detBtn">
+<i data-lucide="scan-search"></i>
+Detector
+</button>
+</div>
+</div>
+
+<div class="content" id="content">
+<span id="top"></span>
+
+<section class="hero">
+<div class="hero-eyebrow"><i data-lucide="book-open"></i> Executor API Reference</div>
+<h1>The <span class="grad">UNC &amp; sUNC</span> Documentation<br>for Roblox Executors</h1>
+<p>A complete reference for the standard functions a Roblox executor is expected to implement. Every API includes its syntax, parameters, return values, and a working code example.</p>
+<p style="font-size:14px;color:var(--text-faint)">UNC (<i>Unified Naming Convention</i>) standardizes function names across executors. sUNC (<i>senS' Unified Naming Convention</i>) is its successor, testing <b>real behaviour</b> rather than the mere existence of a name.</p>
+<div class="hero-badges">
+<span class="badge live"><span class="dot pulse"></span> sUNC — Active</span>
+<span class="badge dead"><span class="dot"></span> UNC — Discontinued (May 2024)</span>
+<span class="badge"><span class="dot" style="background:var(--accent)"></span> <span id="fnCount">0</span> functions documented</span>
+</div>
+</section>
+
+<div class="stats" style="grid-template-columns:repeat(5,1fr)">
+<div class="stat"><b id="statCat">0</b><span>Categories</span></div>
+<div class="stat"><b id="statFn">0</b><span>Functions</span></div>
+<div class="stat"><b id="statAlias">0</b><span>Aliases</span></div>
+<div class="stat"><b id="statUnc">0</b><span>UNC</span></div>
+<div class="stat"><b id="statSunc">0</b><span>sUNC</span></div>
+</div>
+
+<div class="compare">
+<div class="cmp-card">
+<h3>UNC <span class="tag gone">Discontinued</span></h3>
+<p>A naming standard introduced by the Script-Ware team and collaborators in April 2022. It was discontinued in May 2024 following the broader collapse of the Roblox exploit scene after the Hyperion / Byfron anti-cheat rollout.</p>
+<ul>
+<li>Only checks for the <b>existence</b> of a function name</li>
+<li>Easy to spoof — an executor passes by defining empty stubs</li>
+<li>Repo: <code class="inline">unified-naming-convention/NamingStandard</code></li>
+</ul>
+</div>
+<div class="cmp-card">
+<h3>sUNC <span class="tag alive">Active</span></h3>
+<p>The first proper successor to UNC, developed by "senS". It verifies whether a function actually <b>works</b> as intended, testing it as if it were used in a real-world scenario.</p>
+<ul>
+<li>Tests <b>behaviour &amp; return values</b>, not just names</li>
+<li>Cannot be spoofed — full functional testing</li>
+<li>Website: <code class="inline">sunc.su</code> &middot; Docs: <code class="inline">docs.sunc.su</code></li>
+</ul>
+</div>
+</div>
+
+<div class="note">
+<b>Security note:</b> this documentation is an educational / API reference. Many of the functions below (e.g. <code class="inline">getscriptbytecode</code>, anything touching <code class="inline">CaptureService</code>) are blocked by Roblox on executor threads because they lack capabilities such as <code class="inline">RobloxScript</code>. Actual availability depends on the executor you use.
+</div>
+
+<div id="sections"></div>
+
+<div class="no-results" id="noResults">
+<div class="big"><i data-lucide="search-x"></i></div>
+<b>No functions match your search</b>
+<p style="margin-top:6px">Try a different keyword.</p>
+</div>
+
+<div class="sources">
+<h3><i data-lucide="library"></i> Documentation Sources</h3>
+<p>Function data was gathered and verified from the following official sources:</p>
+<div class="src-grid">
+<a class="src" href="https://docs.sunc.su/" target="_blank" rel="noopener">
+<div class="src-ico"><i data-lucide="book-open-text"></i></div>
+<div><b>sUNC Documentation</b><span>docs.sunc.su</span></div>
+</a>
+<a class="src" href="https://sunc.su/" target="_blank" rel="noopener">
+<div class="src-ico"><i data-lucide="globe"></i></div>
+<div><b>sUNC Checker</b><span>sunc.su</span></div>
+</a>
+<a class="src" href="https://github.com/unified-naming-convention/NamingStandard" target="_blank" rel="noopener">
+<div class="src-ico"><img src="https://cdn.simpleicons.org/github/e6e9ef" alt="" width="20" height="20"></div>
+<div><b>UNC NamingStandard</b><span>github.com/unified-naming-convention</span></div>
+</a>
+<a class="src" href="https://github.com/unified-naming-convention/NamingStandard/blob/main/UNCCheckEnv.lua" target="_blank" rel="noopener">
+<div class="src-ico"><i data-lucide="file-code-2"></i></div>
+<div><b>UNCCheckEnv.lua</b><span>test environment script</span></div>
+</a>
+<a class="src" href="https://penguins-organization-2.gitbook.io/sunc-docs" target="_blank" rel="noopener">
+<div class="src-ico"><img src="https://cdn.simpleicons.org/gitbook/e6e9ef" alt="" width="20" height="20"></div>
+<div><b>sUNC GitBook</b><span>penguins-organization-2.gitbook.io</span></div>
+</a>
+<a class="src" href="https://numelon.fandom.com/wiki/Unified_Naming_Convention" target="_blank" rel="noopener">
+<div class="src-ico"><img src="https://cdn.simpleicons.org/fandom/e6e9ef" alt="" width="20" height="20"></div>
+<div><b>Numelon Wiki — UNC</b><span>numelon.fandom.com</span></div>
+</a>
+</div>
+</div>
+
+<footer>
+<p>UNC / sUNC Documentation &middot; built as an educational reference.</p>
+<p style="margin-top:6px">Data: <a href="https://docs.sunc.su/" target="_blank" rel="noopener">docs.sunc.su</a> &middot; <a href="https://github.com/unified-naming-convention/NamingStandard" target="_blank" rel="noopener">UNC GitHub</a></p>
+</footer>
+
+</div>
+</main>
+</div>
+
+<div class="det-panel" id="detPanel">
+<div class="det-backdrop" id="detBackdrop"></div>
+<div class="det-drawer">
+<div class="det-head">
+<div class="det-head-ico"><i data-lucide="scan-search"></i></div>
+<div class="det-head-text">
+<h2>Executor Compatibility Detector</h2>
+<p>Upload one or more Luau scripts — detect which executor functions they use and generate a single compatibility check.</p>
+</div>
+<button class="det-close" id="detClose"><i data-lucide="x"></i></button>
+</div>
+<div class="det-body" id="detBody">
+
+<div class="det-drop" id="detDrop">
+<input type="file" id="detFile" accept=".lua,.luau,.txt" multiple>
+<div class="det-drop-ico"><i data-lucide="file-up"></i></div>
+<h3>Drop your <code>.lua</code> / <code>.luau</code> files here</h3>
+<p>Drag and drop or click to browse — multiple files supported</p>
+<label for="detFile" class="det-drop-btn"><i data-lucide="folder-open"></i> Browse files…</label>
+</div>
+
+<div class="det-files" id="detFiles"></div>
+
+<div class="det-or">or paste code directly</div>
+
+<textarea class="det-textarea" id="detCode" placeholder="-- Paste your Luau script here...&#10;local result = getrawmetatable(game)&#10;hookfunction(oldFn, newFn)"></textarea>
+
+<div class="det-actions">
+<button class="det-scan" id="detScanBtn"><i data-lucide="search-check"></i> Scan for Executor Functions</button>
+<button class="det-clear" id="detClearBtn">Clear</button>
+</div>
+
+<div class="det-results" id="detResults">
+<div class="det-summary" id="detSummary">
+<div class="det-summary-ico green" id="detSummaryIco"><i data-lucide="check"></i></div>
+<div><h3 id="detSummaryTitle">0 executor functions detected</h3><p id="detSummaryDesc">Scan a script to see results.</p></div>
+</div>
+<div class="det-fn-list" id="detFnList">
+<div class="det-fn-list-head"><i data-lucide="list-checks"></i> Detected Functions</div>
+</div>
+<div class="det-script-wrap">
+<div class="det-script-head">
+<i data-lucide="code-2"></i>
+<span>Generated Compatibility Script</span>
+<button class="det-script-copy" id="detScriptCopy"><i data-lucide="copy"></i> copy</button>
+</div>
+<div class="det-script-code" id="detScriptCode"></div>
+</div>
+</div>
+
+</div>
+</div>
+</div>
+
+<script>
+const DATA = [
+{
+  id:"closures", icon:"lock", title:"Closures",
+  desc:"Inspect & manipulate functions (closures) — hook, clone, and identify their type.",
+  fns:[
+    {name:"checkcaller", ret:"boolean", tags:["unc","sunc"],
+     desc:"Returns true if the currently running function was called from an executor thread (rather than the game). Useful to stop a hook from attacking itself.",
+     syntax:"checkcaller(): boolean",
+     params:[],
+     ret_desc:"boolean — true if the caller is an executor closure.",
+     ex:`local oldNamecall\noldNamecall = hookmetamethod(game, "__namecall", function(...)\n    -- only intercept when the caller is NOT the executor\n    if not checkcaller() then\n        local method = getnamecallmethod()\n        if method == "Kick" then\n            return nil\n        end\n    end\n    return oldNamecall(...)\nend)`},
+
+    {name:"clonefunction", ret:"function", tags:["unc","sunc"],
+     desc:"Creates a fresh copy of a function. The result is a separate function with identical behaviour but a different reference.",
+     syntax:"clonefunction(fn: function): function",
+     params:[{n:"fn",t:"function",d:"The function to clone."}],
+     ret_desc:"function — an independent copy.",
+     ex:`local function hello()\n    print("Hello world")\nend\n\nlocal copy = clonefunction(hello)\ncopy()                       --> Hello world\nprint(copy == hello)         --> false (different reference)`},
+
+    {name:"getfunctionhash", ret:"string", tags:["sunc"],
+     desc:"Returns the SHA-384 hash of a Lua function's internal instructions. Used to check whether two functions share identical bytecode.",
+     syntax:"getfunctionhash(fn: function): string",
+     params:[{n:"fn",t:"function",d:"The Lua function to hash."}],
+     ret_desc:"string — hex hash.",
+     ex:`local function a() return 1 + 1 end\nlocal function b() return 1 + 1 end\n\nprint(getfunctionhash(a) == getfunctionhash(b))  --> true`},
+
+    {name:"hookfunction", ret:"function", tags:["unc","sunc"], aliases:["replaceclosure"],
+     desc:"Replaces a function's behaviour with another (a hook). Returns a reference to the original function so it can still be called.",
+     syntax:"hookfunction(target: function, hook: function): function",
+     params:[
+       {n:"target",t:"function",d:"The function to hook."},
+       {n:"hook",t:"function",d:"The replacement function."}],
+     ret_desc:"function — reference to the original (pre-hook) function.",
+     ex:`local function greet(name)\n    return "Hi " .. name\nend\n\nlocal old\nold = hookfunction(greet, function(name)\n    return "Hooked: " .. name\nend)\n\nprint(greet("Bob"))   --> Hooked: Bob\nprint(old("Bob"))      --> Hi Bob`},
+
+    {name:"hookmetamethod", ret:"function", tags:["unc","sunc"],
+     desc:"Hooks a specific metamethod of an object/metatable. Returns the original metamethod. Commonly used to intercept __namecall and __index.",
+     syntax:"hookmetamethod(obj: any, method: string, hook: function): function",
+     params:[
+       {n:"obj",t:"any",d:"The object whose metatable will be hooked."},
+       {n:"method",t:"string",d:"Metamethod name, e.g. \"__namecall\", \"__index\"."},
+       {n:"hook",t:"function",d:"The replacement function."}],
+     ret_desc:"function — the original metamethod.",
+     ex:`local oldIndex\noldIndex = hookmetamethod(game, "__index", function(self, key)\n    if key == "Health" then\n        return 100\n    end\n    return oldIndex(self, key)\nend)`},
+
+    {name:"iscclosure", ret:"boolean", tags:["unc","sunc"],
+     desc:"Returns true if the function is a C closure (implemented in C rather than Lua).",
+     syntax:"iscclosure(fn: function): boolean",
+     params:[{n:"fn",t:"function",d:"The function to check."}],
+     ret_desc:"boolean — true if it is a C closure.",
+     ex:`print(iscclosure(print))           --> true  (C function)\nprint(iscclosure(function() end))  --> false (Lua function)`},
+
+    {name:"islclosure", ret:"boolean", tags:["unc","sunc"],
+     desc:"The inverse of iscclosure — true if the function is a Lua closure.",
+     syntax:"islclosure(fn: function): boolean",
+     params:[{n:"fn",t:"function",d:"The function to check."}],
+     ret_desc:"boolean — true if it is a Lua closure.",
+     ex:`print(islclosure(function() end))  --> true\nprint(islclosure(print))           --> false`},
+
+    {name:"isexecutorclosure", ret:"boolean", tags:["unc","sunc"], aliases:["checkclosure","isourclosure"],
+     desc:"Returns true if the function was created by the executor (not by the game or Roblox). Common aliases: checkclosure, isourclosure.",
+     syntax:"isexecutorclosure(fn: function): boolean",
+     params:[{n:"fn",t:"function",d:"The function to check."}],
+     ret_desc:"boolean — true if it belongs to the executor.",
+     ex:`print(isexecutorclosure(function() end))  --> true\nprint(isexecutorclosure(print))           --> false`},
+
+    {name:"loadstring", ret:"function?", tags:["unc","sunc"],
+     desc:"Compiles a Lua source string into an executable function. Returns nil plus an error message if compilation fails.",
+     syntax:"loadstring(src: string, chunkname?: string): (function?, string?)",
+     params:[
+       {n:"src",t:"string",d:"Lua source code."},
+       {n:"chunkname",t:"string?",d:"Chunk name used in error messages (optional)."}],
+     ret_desc:"function on success, or (nil, errorMsg) on failure.",
+     ex:`local fn, err = loadstring("return 10 * 5")\nif fn then\n    print(fn())   --> 50\nelse\n    warn("Compile failed:", err)\nend`},
+
+    {name:"newcclosure", ret:"function", tags:["unc","sunc"],
+     desc:"Wraps a Lua function in a C closure, making it appear as a native function (passes iscclosure).",
+     syntax:"newcclosure(fn: function): function",
+     params:[{n:"fn",t:"function",d:"The Lua function to wrap."}],
+     ret_desc:"function — a new C closure.",
+     ex:`local wrapped = newcclosure(function()\n    return "I look like a C function"\nend)\n\nprint(iscclosure(wrapped))  --> true`},
+
+    {name:"restorefunction", ret:"void", tags:["sunc"],
+     desc:"Reverts a previously hooked function back to its original behaviour, removing the hook.",
+     syntax:"restorefunction(fn: function): ()",
+     params:[{n:"fn",t:"function",d:"The function to restore."}],
+     ret_desc:"void.",
+     ex:`hookfunction(print, function() end)\n-- print is now disabled...\nrestorefunction(print)\nprint("back to normal")  --> back to normal`},
+  ]
+},
+{
+  id:"debug", icon:"bug", title:"Debug Library",
+  desc:"Reach into Lua bytecode internals — constants, upvalues, protos and the stack.",
+  fns:[
+    {name:"debug.getconstant", ret:"any", tags:["unc","sunc"],
+     desc:"Retrieves the constant at a given index from a Lua function.",
+     syntax:"debug.getconstant(fn: function, index: number): any",
+     params:[
+       {n:"fn",t:"function",d:"The target Lua function."},
+       {n:"index",t:"number",d:"Constant index (1-based)."}],
+     ret_desc:"any — the constant value.",
+     ex:`local function test()\n    return "secret"\nend\nprint(debug.getconstant(test, 1))  --> secret`},
+
+    {name:"debug.getconstants", ret:"table", tags:["unc","sunc"],
+     desc:"Retrieves every constant from a Lua function as a table.",
+     syntax:"debug.getconstants(fn: function): table",
+     params:[{n:"fn",t:"function",d:"The target Lua function."}],
+     ret_desc:"table — list of all constants.",
+     ex:`local function test()\n    print("a")\n    local x = 42\nend\nfor i, c in pairs(debug.getconstants(test)) do\n    print(i, c)\nend`},
+
+    {name:"debug.getinfo", ret:"table", tags:["unc","sunc"],
+     desc:"Returns a table of information about a function (name, source, line, upvalue count, etc.).",
+     syntax:"debug.getinfo(fn: function | number): table",
+     params:[{n:"fn",t:"function | number",d:"A function or a stack level."}],
+     ret_desc:"table — { source, short_src, currentline, nups, numparams, is_vararg, func, ... }",
+     ex:`local function demo(a, b) return a + b end\nlocal info = debug.getinfo(demo)\nprint(info.numparams)  --> 2\nprint(info.nups)       --> 0`},
+
+    {name:"debug.getproto", ret:"function", tags:["unc","sunc"],
+     desc:"Retrieves the proto (nested function) at a given index from a function.",
+     syntax:"debug.getproto(fn: function, index: number, active?: boolean): function | table",
+     params:[
+       {n:"fn",t:"function",d:"The parent function."},
+       {n:"index",t:"number",d:"Proto index."},
+       {n:"active",t:"boolean?",d:"If true, return active instances."}],
+     ret_desc:"function (or a table of functions when active=true).",
+     ex:`local function parent()\n    local function child() return 7 end\n    return child\nend\nlocal proto = debug.getproto(parent, 1)\nprint(proto())  --> 7`},
+
+    {name:"debug.getprotos", ret:"table", tags:["unc","sunc"],
+     desc:"Retrieves all protos (nested functions) from a function.",
+     syntax:"debug.getprotos(fn: function): table",
+     params:[{n:"fn",t:"function",d:"The parent function."}],
+     ret_desc:"table — list of protos.",
+     ex:`local function parent()\n    local function a() end\n    local function b() end\nend\nprint(#debug.getprotos(parent))  --> 2`},
+
+    {name:"debug.getstack", ret:"any", tags:["unc","sunc"],
+     desc:"Reads a value from the Lua stack at a given level and index.",
+     syntax:"debug.getstack(level: number, index?: number): any",
+     params:[
+       {n:"level",t:"number",d:"Stack level."},
+       {n:"index",t:"number?",d:"Slot index. If omitted, returns the whole stack."}],
+     ret_desc:"any — the stack value (or a table when index is omitted).",
+     ex:`local function demo()\n    local secret = 1337\n    print(debug.getstack(1, 1))  --> 1337\nend\ndemo()`},
+
+    {name:"debug.getupvalue", ret:"any", tags:["unc","sunc"],
+     desc:"Retrieves the upvalue (captured variable) at a given index from a Lua closure.",
+     syntax:"debug.getupvalue(fn: function, index: number): any",
+     params:[
+       {n:"fn",t:"function",d:"A Lua closure."},
+       {n:"index",t:"number",d:"Upvalue index."}],
+     ret_desc:"any — the upvalue.",
+     ex:`local count = 99\nlocal function getter() return count end\nprint(debug.getupvalue(getter, 1))  --> 99`},
+
+    {name:"debug.getupvalues", ret:"table", tags:["unc","sunc"],
+     desc:"Retrieves all upvalues from a Lua closure.",
+     syntax:"debug.getupvalues(fn: function): table",
+     params:[{n:"fn",t:"function",d:"A Lua closure."}],
+     ret_desc:"table — list of upvalues.",
+     ex:`local a, b = 1, 2\nlocal function fn() return a + b end\nfor i, v in pairs(debug.getupvalues(fn)) do\n    print(i, v)\nend`},
+
+    {name:"debug.setconstant", ret:"void", tags:["unc","sunc"],
+     desc:"Changes the constant value at a given index in a Lua function.",
+     syntax:"debug.setconstant(fn: function, index: number, value: any): ()",
+     params:[
+       {n:"fn",t:"function",d:"The target function."},
+       {n:"index",t:"number",d:"Constant index."},
+       {n:"value",t:"any",d:"The new value."}],
+     ret_desc:"void.",
+     ex:`local function test()\n    return "old"\nend\ndebug.setconstant(test, 1, "new")\nprint(test())  --> new`},
+
+    {name:"debug.setstack", ret:"void", tags:["unc","sunc"],
+     desc:"Writes a value to a Lua stack slot at a given level and index.",
+     syntax:"debug.setstack(level: number, index: number, value: any): ()",
+     params:[
+       {n:"level",t:"number",d:"Stack level."},
+       {n:"index",t:"number",d:"Slot index."},
+       {n:"value",t:"any",d:"The new value."}],
+     ret_desc:"void.",
+     ex:`local function demo()\n    local x = 1\n    debug.setstack(1, 1, 999)\n    print(x)  --> 999\nend\ndemo()`},
+
+    {name:"debug.setupvalue", ret:"void", tags:["unc","sunc"],
+     desc:"Changes the upvalue at a given index in a Lua closure.",
+     syntax:"debug.setupvalue(fn: function, index: number, value: any): ()",
+     params:[
+       {n:"fn",t:"function",d:"A Lua closure."},
+       {n:"index",t:"number",d:"Upvalue index."},
+       {n:"value",t:"any",d:"The new value."}],
+     ret_desc:"void.",
+     ex:`local count = 0\nlocal function inc() count = count + 1; return count end\ndebug.setupvalue(inc, 1, 100)\nprint(inc())  --> 101`},
+  ]
+},
+{
+  id:"drawing", icon:"pen-tool", title:"Drawing & Render",
+  desc:"Draw on-screen UI (ESP, overlays) via the Drawing API and control render objects.",
+  fns:[
+    {name:"Drawing.new", ret:"Drawing", tags:["unc","sunc"],
+     desc:"Creates a new on-screen drawing object. Supported types: Line, Text, Image, Circle, Square, Triangle, Quad.",
+     syntax:"Drawing.new(type: string): Drawing",
+     params:[{n:"type",t:"string",d:"Object type: \"Line\", \"Text\", \"Circle\", \"Square\", \"Triangle\", \"Quad\", \"Image\"."}],
+     ret_desc:"Drawing — a render object whose properties can be set.",
+     ex:`local square = Drawing.new("Square")\nsquare.Size = Vector2.new(100, 100)\nsquare.Position = Vector2.new(200, 200)\nsquare.Color = Color3.fromRGB(255, 0, 0)\nsquare.Filled = true\nsquare.Visible = true\n\n-- remove when done\n-- square:Remove()`},
+
+    {name:"Drawing.Fonts", ret:"table", tags:["unc","sunc"],
+     desc:"An enum of fonts available for Text drawing objects (UI, System, Plex, Monospace).",
+     syntax:"Drawing.Fonts: table",
+     params:[],
+     ret_desc:"table — { UI=0, System=1, Plex=2, Monospace=3 }",
+     ex:`local txt = Drawing.new("Text")\ntxt.Font = Drawing.Fonts.Monospace\ntxt.Text = "ESP Label"\ntxt.Size = 18\ntxt.Visible = true`},
+
+    {name:"cleardrawcache", ret:"void", tags:["unc","sunc"],
+     desc:"Removes every active Drawing object from the render cache, clearing the screen.",
+     syntax:"cleardrawcache(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`-- create a bunch of drawings...\nlocal a = Drawing.new("Circle")\nlocal b = Drawing.new("Line")\n\n-- clear them all at once\ncleardrawcache()`},
+
+    {name:"getrenderproperty", ret:"any", tags:["unc","sunc"],
+     desc:"Gets the value of a property on a Drawing object.",
+     syntax:"getrenderproperty(drawing: Drawing, property: string): any",
+     params:[
+       {n:"drawing",t:"Drawing",d:"The Drawing object."},
+       {n:"property",t:"string",d:"Property name, e.g. \"Visible\", \"Color\"."}],
+     ret_desc:"any — the property value.",
+     ex:`local circle = Drawing.new("Circle")\ncircle.Radius = 50\nprint(getrenderproperty(circle, "Radius"))  --> 50`},
+
+    {name:"setrenderproperty", ret:"void", tags:["unc","sunc"],
+     desc:"Sets the value of a property on a Drawing object.",
+     syntax:"setrenderproperty(drawing: Drawing, property: string, value: any): ()",
+     params:[
+       {n:"drawing",t:"Drawing",d:"The Drawing object."},
+       {n:"property",t:"string",d:"Property name."},
+       {n:"value",t:"any",d:"The new value."}],
+     ret_desc:"void.",
+     ex:`local line = Drawing.new("Line")\nsetrenderproperty(line, "Visible", true)\nsetrenderproperty(line, "Thickness", 2)`},
+
+    {name:"isrenderobj", ret:"boolean", tags:["unc","sunc"],
+     desc:"Returns true if the given object is a valid Drawing object.",
+     syntax:"isrenderobj(obj: any): boolean",
+     params:[{n:"obj",t:"any",d:"The object to check."}],
+     ret_desc:"boolean — true if it is a Drawing object.",
+     ex:`local sq = Drawing.new("Square")\nprint(isrenderobj(sq))     --> true\nprint(isrenderobj({}))     --> false`},
+  ]
+},
+{
+  id:"encoding", icon:"binary", title:"Encoding & Crypto",
+  desc:"Base64 encode/decode, LZ4 compression, hashing and encryption.",
+  fns:[
+    {name:"base64encode", ret:"string", tags:["unc","sunc"], aliases:["crypt.base64encode","crypt.base64.encode","crypt.base64_encode","base64.encode","base64_encode"],
+     desc:"Encodes a string into Base64. Aliases: crypt.base64encode, crypt.base64.encode.",
+     syntax:"base64encode(data: string): string",
+     params:[{n:"data",t:"string",d:"The raw string."}],
+     ret_desc:"string — the Base64 result.",
+     ex:`local enc = base64encode("Hello")\nprint(enc)  --> SGVsbG8=`},
+
+    {name:"base64decode", ret:"string", tags:["unc","sunc"], aliases:["crypt.base64decode","crypt.base64.decode","crypt.base64_decode","base64.decode","base64_decode"],
+     desc:"Decodes a Base64 string back to its original form. Aliases: crypt.base64decode.",
+     syntax:"base64decode(data: string): string",
+     params:[{n:"data",t:"string",d:"The Base64 string."}],
+     ret_desc:"string — the decoded result.",
+     ex:`print(base64decode("SGVsbG8="))  --> Hello`},
+
+    {name:"lz4compress", ret:"string", tags:["unc","sunc"],
+     desc:"Compresses string data using the LZ4 algorithm.",
+     syntax:"lz4compress(data: string): string",
+     params:[{n:"data",t:"string",d:"The data to compress."}],
+     ret_desc:"string — the compressed data.",
+     ex:`local raw = string.rep("AAAA", 1000)\nlocal packed = lz4compress(raw)\nprint(#raw, "->", #packed)`},
+
+    {name:"lz4decompress", ret:"string", tags:["unc","sunc"],
+     desc:"Decompresses data previously compressed with lz4compress. Requires the original size.",
+     syntax:"lz4decompress(data: string, size: number): string",
+     params:[
+       {n:"data",t:"string",d:"The compressed data."},
+       {n:"size",t:"number",d:"The original data size in bytes."}],
+     ret_desc:"string — the original data.",
+     ex:`local raw = "important data"\nlocal packed = lz4compress(raw)\nlocal back = lz4decompress(packed, #raw)\nprint(back == raw)  --> true`},
+
+    {name:"crypt.encrypt", ret:"string", tags:["unc"],
+     desc:"Encrypts data with a given key and mode (e.g. AES-CBC), returning the ciphertext plus IV.",
+     syntax:"crypt.encrypt(data, key, iv?, mode?): (string, string)",
+     params:[
+       {n:"data",t:"string",d:"Plaintext."},
+       {n:"key",t:"string",d:"Base64 key."},
+       {n:"iv",t:"string?",d:"Initialization vector (optional)."},
+       {n:"mode",t:"string?",d:"Cipher mode, e.g. \"CBC\"."}],
+     ret_desc:"(ciphertext, iv).",
+     ex:`local key = crypt.generatekey()\nlocal data, iv = crypt.encrypt("secret", key)\nprint(data)`},
+
+    {name:"crypt.decrypt", ret:"string", tags:["unc"],
+     desc:"Decrypts data produced by crypt.encrypt using the same key and IV.",
+     syntax:"crypt.decrypt(data, key, iv, mode?): string",
+     params:[
+       {n:"data",t:"string",d:"Ciphertext."},
+       {n:"key",t:"string",d:"The key."},
+       {n:"iv",t:"string",d:"IV from the encryption step."},
+       {n:"mode",t:"string?",d:"Cipher mode."}],
+     ret_desc:"string — the plaintext.",
+     ex:`local plain = crypt.decrypt(data, key, iv, "CBC")\nprint(plain)  --> secret`},
+
+    {name:"crypt.generatekey", ret:"string", tags:["unc"],
+     desc:"Generates a random 256-bit key in Base64 format, suitable for crypt.encrypt.",
+     syntax:"crypt.generatekey(): string",
+     params:[],
+     ret_desc:"string — a Base64 key.",
+     ex:`local key = crypt.generatekey()\nprint(#crypt.base64decode(key))  --> 32 (256-bit)`},
+
+    {name:"crypt.generatebytes", ret:"string", tags:["unc"],
+     desc:"Generates a number of random bytes, returned as a Base64 string.",
+     syntax:"crypt.generatebytes(size: number): string",
+     params:[{n:"size",t:"number",d:"Number of bytes."}],
+     ret_desc:"string — random bytes (Base64).",
+     ex:`local nonce = crypt.generatebytes(16)\nprint(nonce)`},
+
+    {name:"crypt.hash", ret:"string", tags:["unc"],
+     desc:"Hashes data with the chosen algorithm (sha1, sha256, sha384, sha512, md5, etc.).",
+     syntax:"crypt.hash(data: string, algorithm: string): string",
+     params:[
+       {n:"data",t:"string",d:"The data to hash."},
+       {n:"algorithm",t:"string",d:"Algorithm name, e.g. \"sha256\"."}],
+     ret_desc:"string — hex hash.",
+     ex:`print(crypt.hash("hello", "sha256"))`},
+  ]
+},
+{
+  id:"environment", icon:"globe", title:"Environment",
+  desc:"Access the global environment, registry, garbage collector and memory filtering.",
+  fns:[
+    {name:"getgenv", ret:"table", tags:["unc","sunc"],
+     desc:"Returns the executor's global environment — a table shared across every script the executor runs. Ideal for sharing state.",
+     syntax:"getgenv(): table",
+     params:[],
+     ret_desc:"table — the executor global environment.",
+     ex:`getgenv().MyFlag = true\n\n-- in another executor script:\nif getgenv().MyFlag then\n    print("flag is set")\nend`},
+
+    {name:"getrenv", ret:"table", tags:["unc","sunc"],
+     desc:"Returns the game/Roblox global environment (the LocalScript environment). Separate from getgenv.",
+     syntax:"getrenv(): table",
+     params:[],
+     ret_desc:"table — the game environment.",
+     ex:`local renv = getrenv()\nprint(renv.game == game)   --> true\nprint(renv.script)`},
+
+    {name:"getreg", ret:"table", tags:["unc","sunc"],
+     desc:"Returns the Lua registry — the internal table where Roblox/Lua stores references.",
+     syntax:"getreg(): table",
+     params:[],
+     ret_desc:"table — the Lua registry.",
+     ex:`for _, v in pairs(getreg()) do\n    if type(v) == "function" then\n        -- inspect functions in the registry\n    end\nend`},
+
+    {name:"getgc", ret:"table", tags:["unc","sunc"],
+     desc:"Returns every object currently tracked by the garbage collector (functions & tables). Pass true to include tables.",
+     syntax:"getgc(includeTables?: boolean): table",
+     params:[{n:"includeTables",t:"boolean?",d:"If true, include tables (default: functions only)."}],
+     ret_desc:"table — list of GC objects.",
+     ex:`for _, obj in pairs(getgc(true)) do\n    if type(obj) == "table" and rawget(obj, "Secret") then\n        print("found a table with a Secret field")\n    end\nend`},
+
+    {name:"filtergc", ret:"table | any", tags:["sunc"],
+     desc:"Searches the garbage collector for objects matching filter criteria — safer and faster than iterating getgc by hand.",
+     syntax:"filtergc(type: string, options: table, returnOne?: boolean): table | any",
+     params:[
+       {n:"type",t:"string",d:"\"function\" or \"table\"."},
+       {n:"options",t:"table",d:"Filter criteria (Name, Constants, Upvalues, Keys, Values, etc.)."},
+       {n:"returnOne",t:"boolean?",d:"If true, return only the first match."}],
+     ret_desc:"table of matches (or a single object when returnOne=true).",
+     ex:`local fn = filtergc("function", {\n    Name = "doDamage",\n    IgnoreExecutor = true\n}, true)\n\nif fn then\n    print("found function:", fn)\nend`},
+  ]
+},
+{
+  id:"filesystem", icon:"folder", title:"Filesystem",
+  desc:"Read & write files and folders inside the executor workspace.",
+  fns:[
+    {name:"readfile", ret:"string", tags:["unc","sunc"],
+     desc:"Reads the contents of a file and returns it as a string.",
+     syntax:"readfile(path: string): string",
+     params:[{n:"path",t:"string",d:"Path relative to the executor workspace."}],
+     ret_desc:"string — the file contents.",
+     ex:`writefile("config.txt", "volume=80")\nlocal data = readfile("config.txt")\nprint(data)  --> volume=80`},
+
+    {name:"writefile", ret:"void", tags:["unc","sunc"],
+     desc:"Writes a string to a file (creating it if it does not exist, overwriting if it does).",
+     syntax:"writefile(path: string, content: string): ()",
+     params:[
+       {n:"path",t:"string",d:"The file path."},
+       {n:"content",t:"string",d:"The content to write."}],
+     ret_desc:"void.",
+     ex:`writefile("logs/session.txt", "start: " .. os.time())`},
+
+    {name:"appendfile", ret:"void", tags:["unc","sunc"],
+     desc:"Appends a string to the end of a file without overwriting existing content.",
+     syntax:"appendfile(path: string, content: string): ()",
+     params:[
+       {n:"path",t:"string",d:"The file path."},
+       {n:"content",t:"string",d:"The text to append."}],
+     ret_desc:"void.",
+     ex:`appendfile("log.txt", "event A\\n")\nappendfile("log.txt", "event B\\n")`},
+
+    {name:"isfile", ret:"boolean", tags:["unc","sunc"],
+     desc:"Returns true if the path points to an existing file.",
+     syntax:"isfile(path: string): boolean",
+     params:[{n:"path",t:"string",d:"The path to check."}],
+     ret_desc:"boolean.",
+     ex:`if isfile("config.txt") then\n    local cfg = readfile("config.txt")\nelse\n    writefile("config.txt", "default")\nend`},
+
+    {name:"isfolder", ret:"boolean", tags:["unc","sunc"],
+     desc:"Returns true if the path points to an existing folder.",
+     syntax:"isfolder(path: string): boolean",
+     params:[{n:"path",t:"string",d:"The path to check."}],
+     ret_desc:"boolean.",
+     ex:`if not isfolder("logs") then\n    makefolder("logs")\nend`},
+
+    {name:"makefolder", ret:"void", tags:["unc","sunc"],
+     desc:"Creates a new folder in the executor workspace.",
+     syntax:"makefolder(path: string): ()",
+     params:[{n:"path",t:"string",d:"The folder path."}],
+     ret_desc:"void.",
+     ex:`makefolder("MyHub")\nmakefolder("MyHub/config")`},
+
+    {name:"delfile", ret:"void", tags:["unc","sunc"],
+     desc:"Deletes a file.",
+     syntax:"delfile(path: string): ()",
+     params:[{n:"path",t:"string",d:"The file path."}],
+     ret_desc:"void.",
+     ex:`if isfile("temp.txt") then\n    delfile("temp.txt")\nend`},
+
+    {name:"delfolder", ret:"void", tags:["unc","sunc"],
+     desc:"Deletes a folder and its contents.",
+     syntax:"delfolder(path: string): ()",
+     params:[{n:"path",t:"string",d:"The folder path."}],
+     ret_desc:"void.",
+     ex:`delfolder("MyHub/cache")`},
+
+    {name:"listfiles", ret:"table", tags:["unc","sunc"],
+     desc:"Returns the paths of every file and folder inside a folder.",
+     syntax:"listfiles(path: string): table",
+     params:[{n:"path",t:"string",d:"The folder path."}],
+     ret_desc:"table — array of path strings.",
+     ex:`for _, path in pairs(listfiles("logs")) do\n    print(path)\nend`},
+
+    {name:"loadfile", ret:"function?", tags:["unc","sunc"],
+     desc:"Reads a Lua file then compiles it into a function (without running it).",
+     syntax:"loadfile(path: string): (function?, string?)",
+     params:[{n:"path",t:"string",d:"Path to the Lua file."}],
+     ret_desc:"(function, nil) on success, or (nil, error).",
+     ex:`writefile("math.lua", "return 2 + 2")\nlocal fn = loadfile("math.lua")\nprint(fn())  --> 4`},
+
+    {name:"dofile", ret:"any", tags:["unc"],
+     desc:"Reads, compiles and immediately runs a Lua file. Combines loadfile + execution.",
+     syntax:"dofile(path: string): any",
+     params:[{n:"path",t:"string",d:"Path to the Lua file."}],
+     ret_desc:"any — the script's return value.",
+     ex:`writefile("hi.lua", "print('from a file')")\ndofile("hi.lua")  --> from a file`},
+
+    {name:"getcustomasset", ret:"string", tags:["unc","sunc"],
+     desc:"Turns a local file (image, sound, mesh) into a content ID usable by Roblox instances.",
+     syntax:"getcustomasset(path: string): string",
+     params:[{n:"path",t:"string",d:"Path to the asset file."}],
+     ret_desc:"string — content ID (rbxasset/rbxtemp).",
+     ex:`local id = getcustomasset("logo.png")\nlocal img = Instance.new("ImageLabel")\nimg.Image = id`},
+  ]
+},
+{
+  id:"instances", icon:"boxes", title:"Instances",
+  desc:"Inspect & manipulate Roblox Instances beyond normal limits.",
+  fns:[
+    {name:"cloneref", ret:"Instance", tags:["unc","sunc"],
+     desc:"Creates a duplicate reference to an Instance. Useful to dodge anti-cheats that compare references (e.g. game).",
+     syntax:"cloneref(instance: Instance): Instance",
+     params:[{n:"instance",t:"Instance",d:"The original Instance."}],
+     ret_desc:"Instance — a cloned reference (same object, different reference).",
+     ex:`local safePlayers = cloneref(game:GetService("Players"))\n-- usage that survives reference comparison\nprint(safePlayers == game:GetService("Players"))  --> false`},
+
+    {name:"compareinstances", ret:"boolean", tags:["unc","sunc"],
+     desc:"Compares two Instance references to determine whether they point to the same underlying object (useful for cloneref results).",
+     syntax:"compareinstances(a: Instance, b: Instance): boolean",
+     params:[
+       {n:"a",t:"Instance",d:"First Instance."},
+       {n:"b",t:"Instance",d:"Second Instance."}],
+     ret_desc:"boolean — true if they are the same object.",
+     ex:`local real = game:GetService("Workspace")\nlocal fake = cloneref(real)\nprint(compareinstances(real, fake))  --> true`},
+
+    {name:"getinstances", ret:"table", tags:["unc","sunc"],
+     desc:"Returns every Instance that exists in the game, including ones not parented to the DataModel.",
+     syntax:"getinstances(): table",
+     params:[],
+     ret_desc:"table — array of Instances.",
+     ex:`local all = getinstances()\nprint("total instances:", #all)`},
+
+    {name:"getnilinstances", ret:"table", tags:["unc","sunc"],
+     desc:"Returns every Instance whose parent is nil (parented to nowhere). Often used to find hidden objects.",
+     syntax:"getnilinstances(): table",
+     params:[],
+     ret_desc:"table — array of Instances with a nil parent.",
+     ex:`for _, inst in pairs(getnilinstances()) do\n    if inst:IsA("RemoteEvent") then\n        print("nil remote:", inst.Name)\n    end\nend`},
+
+    {name:"gethui", ret:"Instance", tags:["unc","sunc"],
+     desc:"Returns a hidden UI container that is safe from game detection. GUIs parented here are invisible to game scripts.",
+     syntax:"gethui(): Instance",
+     params:[],
+     ret_desc:"Instance — the hidden UI container.",
+     ex:`local screen = Instance.new("ScreenGui")\nscreen.Parent = gethui()   -- safe from detection`},
+
+    {name:"fireclickdetector", ret:"void", tags:["unc","sunc"],
+     desc:"Triggers a ClickDetector remotely without actually clicking. You can specify the event (MouseClick, RightMouseClick, Hover, etc.).",
+     syntax:"fireclickdetector(detector: ClickDetector, distance?: number, event?: string): ()",
+     params:[
+       {n:"detector",t:"ClickDetector",d:"The target ClickDetector."},
+       {n:"distance",t:"number?",d:"Distance (optional)."},
+       {n:"event",t:"string?",d:"Event name (default MouseClick)."}],
+     ret_desc:"void.",
+     ex:`local cd = workspace.Button.ClickDetector\nfireclickdetector(cd)            -- normal click\nfireclickdetector(cd, 0, "MouseHoverEnter")`},
+
+    {name:"fireproximityprompt", ret:"void", tags:["unc","sunc"],
+     desc:"Triggers a ProximityPrompt instantly, bypassing hold duration and distance.",
+     syntax:"fireproximityprompt(prompt: ProximityPrompt): ()",
+     params:[{n:"prompt",t:"ProximityPrompt",d:"The target ProximityPrompt."}],
+     ret_desc:"void.",
+     ex:`for _, p in pairs(workspace:GetDescendants()) do\n    if p:IsA("ProximityPrompt") then\n        fireproximityprompt(p)\n    end\nend`},
+
+    {name:"firetouchinterest", ret:"void", tags:["unc","sunc"],
+     desc:"Simulates a touch event between two parts — fires .Touched without real physical contact.",
+     syntax:"firetouchinterest(part: BasePart, target: BasePart, toggle: number): ()",
+     params:[
+       {n:"part",t:"BasePart",d:"A part belonging to the player."},
+       {n:"target",t:"BasePart",d:"The part being touched."},
+       {n:"toggle",t:"number",d:"0 = begin touch, 1 = end touch."}],
+     ret_desc:"void.",
+     ex:`local hrp = game.Players.LocalPlayer.Character.HumanoidRootPart\nlocal pad = workspace.TeleportPad\nfiretouchinterest(hrp, pad, 0)  -- begin touch\nfiretouchinterest(hrp, pad, 1)  -- end touch`},
+
+    {name:"getcallbackvalue", ret:"function?", tags:["unc","sunc"],
+     desc:"Retrieves the callback function bound to a callback property of an instance (e.g. OnInvoke on a BindableFunction).",
+     syntax:"getcallbackvalue(instance: Instance, property: string): function?",
+     params:[
+       {n:"instance",t:"Instance",d:"The target instance."},
+       {n:"property",t:"string",d:"The callback property name."}],
+     ret_desc:"function if present, otherwise nil.",
+     ex:`local bf = game.ReplicatedStorage.MyBindable\nlocal cb = getcallbackvalue(bf, "OnInvoke")\nprint(cb)`},
+
+    {name:"getproperties", ret:"table", tags:["sunc"],
+     desc:"Returns a table of every property name on an Instance, including hidden and non-scriptable ones.",
+     syntax:"getproperties(instance: Instance): table",
+     params:[{n:"instance",t:"Instance",d:"The target instance."}],
+     ret_desc:"table — array of property names.",
+     ex:`local props = getproperties(workspace.Part)\nfor _, name in pairs(props) do\n    print(name)\nend`},
+  ]
+},
+{
+  id:"metatable", icon:"settings-2", title:"Metatable",
+  desc:"Access & modify the locked metatables of Instances and Roblox objects.",
+  fns:[
+    {name:"getrawmetatable", ret:"table", tags:["unc","sunc"],
+     desc:"Returns an object's metatable even when it is protected (__metatable set). Bypasses the normal getmetatable protection.",
+     syntax:"getrawmetatable(obj: any): table",
+     params:[{n:"obj",t:"any",d:"The target object."}],
+     ret_desc:"table — the raw metatable.",
+     ex:`local mt = getrawmetatable(game)\nprint(typeof(mt.__index))  --> function`},
+
+    {name:"setrawmetatable", ret:"void", tags:["unc","sunc"],
+     desc:"Sets an object's metatable even if it was previously locked.",
+     syntax:"setrawmetatable(obj: any, mt: table): ()",
+     params:[
+       {n:"obj",t:"any",d:"The target object."},
+       {n:"mt",t:"table",d:"The new metatable."}],
+     ret_desc:"void.",
+     ex:`local t = setmetatable({}, { __metatable = "locked" })\nsetrawmetatable(t, { __index = function() return 1 end })`},
+
+    {name:"setreadonly", ret:"void", tags:["unc","sunc"],
+     desc:"Sets the read-only (locked) state of a table. A read-only table cannot be modified.",
+     syntax:"setreadonly(table: table, readonly: boolean): ()",
+     params:[
+       {n:"table",t:"table",d:"The target table."},
+       {n:"readonly",t:"boolean",d:"true = lock, false = unlock."}],
+     ret_desc:"void.",
+     ex:`local mt = getrawmetatable(game)\nsetreadonly(mt, false)     -- unlock\n-- modify mt...\nsetreadonly(mt, true)      -- lock again`},
+
+    {name:"isreadonly", ret:"boolean", tags:["unc","sunc"],
+     desc:"Returns true if a table is currently read-only.",
+     syntax:"isreadonly(table: table): boolean",
+     params:[{n:"table",t:"table",d:"The table to check."}],
+     ret_desc:"boolean.",
+     ex:`local mt = getrawmetatable(game)\nprint(isreadonly(mt))  --> true`},
+
+    {name:"getnamecallmethod", ret:"string", tags:["unc","sunc"],
+     desc:"Returns the name of the method currently being called inside a __namecall hook. Essential for intercepting method calls like :Kick or :FireServer.",
+     syntax:"getnamecallmethod(): string",
+     params:[],
+     ret_desc:"string — the active method name.",
+     ex:`local old\nold = hookmetamethod(game, "__namecall", function(...)\n    local method = getnamecallmethod()\n    if method == "FireServer" then\n        print("FireServer intercepted")\n    end\n    return old(...)\nend)`},
+  ]
+},
+{
+  id:"reflection", icon:"search-code", title:"Reflection",
+  desc:"Access hidden properties, the scriptable flag, and thread identity.",
+  fns:[
+    {name:"gethiddenproperty", ret:"any", tags:["sunc"],
+     desc:"Reads a hidden / non-scriptable property of an Instance that can't be accessed normally. Returns the value plus a hidden boolean.",
+     syntax:"gethiddenproperty(instance: Instance, property: string): (any, boolean)",
+     params:[
+       {n:"instance",t:"Instance",d:"The target instance."},
+       {n:"property",t:"string",d:"The hidden property name."}],
+     ret_desc:"(value, isHidden).",
+     ex:`local part = workspace.Part\nlocal value, hidden = gethiddenproperty(part, "NetworkOwnerV3")\nprint(value, hidden)`},
+
+    {name:"sethiddenproperty", ret:"boolean", tags:["sunc"],
+     desc:"Writes a value to a hidden / non-scriptable property of an Instance.",
+     syntax:"sethiddenproperty(instance: Instance, property: string, value: any): boolean",
+     params:[
+       {n:"instance",t:"Instance",d:"The target instance."},
+       {n:"property",t:"string",d:"The property name."},
+       {n:"value",t:"any",d:"The new value."}],
+     ret_desc:"boolean — true on success.",
+     ex:`sethiddenproperty(workspace.Part, "BackendAccoutrementState", 0)`},
+
+    {name:"isscriptable", ret:"boolean", tags:["unc","sunc"],
+     desc:"Returns true if an Instance property is scriptable (accessible from scripts).",
+     syntax:"isscriptable(instance: Instance, property: string): boolean",
+     params:[
+       {n:"instance",t:"Instance",d:"The target instance."},
+       {n:"property",t:"string",d:"The property name."}],
+     ret_desc:"boolean.",
+     ex:`print(isscriptable(workspace.Part, "Position"))  --> true`},
+
+    {name:"setscriptable", ret:"boolean", tags:["unc","sunc"],
+     desc:"Changes whether a property can be accessed from scripts. Returns the previous scriptable state.",
+     syntax:"setscriptable(instance: Instance, property: string, scriptable: boolean): boolean",
+     params:[
+       {n:"instance",t:"Instance",d:"The target instance."},
+       {n:"property",t:"string",d:"The property name."},
+       {n:"scriptable",t:"boolean",d:"true = make scriptable."}],
+     ret_desc:"boolean — the previous state.",
+     ex:`setscriptable(workspace.Part, "MaterialVariantSerialized", true)`},
+
+    {name:"getthreadidentity", ret:"number", tags:["unc","sunc"], aliases:["getidentity","getthreadcontext"],
+     desc:"Returns the security identity / level of the currently running Lua thread. Aliases: getidentity, getthreadcontext.",
+     syntax:"getthreadidentity(): number",
+     params:[],
+     ret_desc:"number — identity (0–8).",
+     ex:`print(getthreadidentity())  --> 8 (typical for executors)`},
+
+    {name:"setthreadidentity", ret:"void", tags:["unc","sunc"], aliases:["setidentity","setthreadcontext"],
+     desc:"Changes the security identity / level of the current thread. Required to access certain APIs.",
+     syntax:"setthreadidentity(identity: number): ()",
+     params:[{n:"identity",t:"number",d:"The new identity (0–8)."}],
+     ret_desc:"void.",
+     ex:`setthreadidentity(2)\n-- access an API that needs a low identity\nsetthreadidentity(8)`},
+  ]
+},
+{
+  id:"scripts", icon:"scroll-text", title:"Scripts",
+  desc:"Inspect scripts, bytecode, environments and hashes.",
+  fns:[
+    {name:"getscripts", ret:"table", tags:["unc","sunc"],
+     desc:"Returns a list of every script object (LocalScript & ModuleScript) in the game.",
+     syntax:"getscripts(): table",
+     params:[],
+     ret_desc:"table — array of scripts.",
+     ex:`for _, s in pairs(getscripts()) do\n    print(s.ClassName, s:GetFullName())\nend`},
+
+    {name:"getloadedmodules", ret:"table", tags:["unc","sunc"],
+     desc:"Returns a list of every ModuleScript that has already been required (loaded).",
+     syntax:"getloadedmodules(): table",
+     params:[],
+     ret_desc:"table — array of ModuleScripts.",
+     ex:`for _, m in pairs(getloadedmodules()) do\n    print("loaded:", m.Name)\nend`},
+
+    {name:"getrunningscripts", ret:"table", tags:["unc","sunc"],
+     desc:"Returns a list of every script currently running.",
+     syntax:"getrunningscripts(): table",
+     params:[],
+     ret_desc:"table — array of active scripts.",
+     ex:`print("active scripts:", #getrunningscripts())`},
+
+    {name:"getscriptbytecode", ret:"string", tags:["unc","sunc"], aliases:["dumpstring"],
+     desc:"Retrieves the compiled Luau bytecode of a script. Useful for decompilation. Returns an empty string if protected.",
+     syntax:"getscriptbytecode(script: LuaSourceContainer): string",
+     params:[{n:"script",t:"LuaSourceContainer",d:"A LocalScript or ModuleScript."}],
+     ret_desc:"string — the raw bytecode.",
+     ex:`local target = game.ReplicatedStorage.SomeModule\nlocal bc = getscriptbytecode(target)\nprint(#bc, "bytes of bytecode")`},
+
+    {name:"getscriptclosure", ret:"function", tags:["unc","sunc"], aliases:["getscriptfunction"],
+     desc:"Returns a function closure for a script (without running its side effects). Alias: getscriptfunction.",
+     syntax:"getscriptclosure(script: LuaSourceContainer): function",
+     params:[{n:"script",t:"LuaSourceContainer",d:"The target script."}],
+     ret_desc:"function — the script closure.",
+     ex:`local mod = game.ReplicatedStorage.Config\nlocal fn = getscriptclosure(mod)\nlocal data = fn()  -- grab the module return without a real require`},
+
+    {name:"getscripthash", ret:"string", tags:["unc","sunc"],
+     desc:"Returns the SHA-384 hash of a script's bytecode. Used for integrity verification / change detection.",
+     syntax:"getscripthash(script: LuaSourceContainer): string",
+     params:[{n:"script",t:"LuaSourceContainer",d:"The target script."}],
+     ret_desc:"string — hex hash.",
+     ex:`local s = game.ReplicatedStorage.Module\nprint(getscripthash(s))`},
+
+    {name:"getsenv", ret:"table", tags:["unc","sunc"],
+     desc:"Returns the global environment of a running script — giving access to its local variables and functions.",
+     syntax:"getsenv(script: LuaSourceContainer): table",
+     params:[{n:"script",t:"LuaSourceContainer",d:"A running script."}],
+     ret_desc:"table — the script environment.",
+     ex:`local target = game.Players.LocalPlayer.PlayerScripts.Main\nlocal env = getsenv(target)\nprint(env.someGlobalVar)`},
+
+    {name:"getcallingscript", ret:"LuaSourceContainer?", tags:["unc","sunc"],
+     desc:"Returns the script that called the current function. When called from the executor, it is usually nil.",
+     syntax:"getcallingscript(): LuaSourceContainer?",
+     params:[],
+     ret_desc:"the calling script, or nil.",
+     ex:`local old\nold = hookmetamethod(game, "__namecall", function(...)\n    local caller = getcallingscript()\n    if caller then\n        print("called by:", caller:GetFullName())\n    end\n    return old(...)\nend)`},
+
+    {name:"getscriptfromthread", ret:"LuaSourceContainer?", tags:["sunc"],
+     desc:"Returns the script associated with a given Lua thread.",
+     syntax:"getscriptfromthread(thread: thread): LuaSourceContainer?",
+     params:[{n:"thread",t:"thread",d:"A coroutine thread."}],
+     ret_desc:"the script, or nil.",
+     ex:`local co = coroutine.running()\nprint(getscriptfromthread(co))`},
+  ]
+},
+{
+  id:"signals", icon:"radio", title:"Signals",
+  desc:"Fire & inspect RBXScriptSignal (event) connections.",
+  fns:[
+    {name:"firesignal", ret:"void", tags:["unc","sunc"],
+     desc:"Manually fires an RBXScriptSignal, running every connected function with the supplied arguments.",
+     syntax:"firesignal(signal: RBXScriptSignal, ...: any): ()",
+     params:[
+       {n:"signal",t:"RBXScriptSignal",d:"The target signal/event."},
+       {n:"...",t:"any",d:"Arguments passed to listeners."}],
+     ret_desc:"void.",
+     ex:`local part = workspace.Part\nfiresignal(part.Touched, game.Players.LocalPlayer.Character.HumanoidRootPart)`},
+
+    {name:"getconnections", ret:"table", tags:["unc","sunc"],
+     desc:"Returns every connection (listener) on a signal. Each connection has Fire, Disable, Enable and Disconnect methods.",
+     syntax:"getconnections(signal: RBXScriptSignal): table",
+     params:[{n:"signal",t:"RBXScriptSignal",d:"The target signal."}],
+     ret_desc:"table — array of connection objects.",
+     ex:`for _, conn in pairs(getconnections(workspace.Part.Touched)) do\n    print("function:", conn.Function)\n    -- conn:Disable() / conn:Fire() / conn:Disconnect()\nend`},
+
+    {name:"replicatesignal", ret:"void", tags:["sunc"],
+     desc:"Replicates an internal Roblox signal to the server, simulating an event the engine normally fires (e.g. input). Advanced API.",
+     syntax:"replicatesignal(signal: RBXScriptSignal, ...: any): ()",
+     params:[
+       {n:"signal",t:"RBXScriptSignal",d:"The signal to replicate."},
+       {n:"...",t:"any",d:"Arguments."}],
+     ret_desc:"void.",
+     ex:`-- advanced API, requires the correct signal\nreplicatesignal(someService.SomeSignal, arg1, arg2)`},
+  ]
+},
+{
+  id:"input", icon:"mouse-pointer-2", title:"Input Simulation",
+  desc:"Programmatically simulate mouse clicks, movement, scrolling and keypresses.",
+  fns:[
+    {name:"isrbxactive", ret:"boolean", tags:["unc","sunc"], aliases:["isgameactive"],
+     desc:"Returns true if the Roblox window is currently active/focused. Alias: isgameactive.",
+     syntax:"isrbxactive(): boolean",
+     params:[],
+     ret_desc:"boolean.",
+     ex:`if isrbxactive() then\n    mouse1click()\nend`},
+
+    {name:"mouse1click", ret:"void", tags:["unc","sunc"],
+     desc:"Simulates a full left mouse button click (press + release).",
+     syntax:"mouse1click(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`mouse1click()`},
+
+    {name:"mouse1press", ret:"void", tags:["unc","sunc"],
+     desc:"Holds the left mouse button down (press without release).",
+     syntax:"mouse1press(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`mouse1press()\ntask.wait(0.5)\nmouse1release()`},
+
+    {name:"mouse1release", ret:"void", tags:["unc","sunc"],
+     desc:"Releases the held left mouse button.",
+     syntax:"mouse1release(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`mouse1press()\nmouse1release()`},
+
+    {name:"mouse2click", ret:"void", tags:["unc","sunc"],
+     desc:"Simulates a full right mouse button click.",
+     syntax:"mouse2click(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`mouse2click()`},
+
+    {name:"mouse2press", ret:"void", tags:["unc","sunc"],
+     desc:"Holds the right mouse button down.",
+     syntax:"mouse2press(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`mouse2press()`},
+
+    {name:"mouse2release", ret:"void", tags:["unc","sunc"],
+     desc:"Releases the held right mouse button.",
+     syntax:"mouse2release(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`mouse2release()`},
+
+    {name:"mousemoveabs", ret:"void", tags:["unc","sunc"],
+     desc:"Moves the mouse cursor to an absolute (x, y) position on screen.",
+     syntax:"mousemoveabs(x: number, y: number): ()",
+     params:[
+       {n:"x",t:"number",d:"Absolute X coordinate."},
+       {n:"y",t:"number",d:"Absolute Y coordinate."}],
+     ret_desc:"void.",
+     ex:`mousemoveabs(960, 540)  -- center of a 1080p screen`},
+
+    {name:"mousemoverel", ret:"void", tags:["unc","sunc"],
+     desc:"Moves the mouse cursor relative to its current position.",
+     syntax:"mousemoverel(dx: number, dy: number): ()",
+     params:[
+       {n:"dx",t:"number",d:"X displacement."},
+       {n:"dy",t:"number",d:"Y displacement."}],
+     ret_desc:"void.",
+     ex:`mousemoverel(10, 0)  -- nudge 10px to the right`},
+
+    {name:"mousescroll", ret:"void", tags:["unc","sunc"],
+     desc:"Simulates mouse wheel scrolling.",
+     syntax:"mousescroll(amount: number): ()",
+     params:[{n:"amount",t:"number",d:"Scroll amount (positive=up, negative=down)."}],
+     ret_desc:"void.",
+     ex:`mousescroll(5)   -- scroll up\nmousescroll(-5)  -- scroll down`},
+
+    {name:"keypress", ret:"void", tags:["unc"],
+     desc:"Simulates pressing a keyboard key down by virtual key code.",
+     syntax:"keypress(keycode: number): ()",
+     params:[{n:"keycode",t:"number",d:"Virtual key code of the key."}],
+     ret_desc:"void.",
+     ex:`keypress(0x57)  -- hold down W\ntask.wait(1)\nkeyrelease(0x57)`},
+
+    {name:"keyrelease", ret:"void", tags:["unc"],
+     desc:"Simulates releasing a previously held keyboard key.",
+     syntax:"keyrelease(keycode: number): ()",
+     params:[{n:"keycode",t:"number",d:"Virtual key code of the key."}],
+     ret_desc:"void.",
+     ex:`keypress(0x20)   -- press Space\nkeyrelease(0x20) -- release Space`},
+  ]
+},
+{
+  id:"cache", icon:"database", title:"Instance Cache",
+  desc:"Control Roblox's internal instance cache.",
+  fns:[
+    {name:"cache.invalidate", ret:"void", tags:["unc","sunc"],
+     desc:"Removes an Instance from Roblox's internal cache. The next access to that object yields a brand-new reference.",
+     syntax:"cache.invalidate(instance: Instance): ()",
+     params:[{n:"instance",t:"Instance",d:"The Instance to invalidate."}],
+     ret_desc:"void.",
+     ex:`local part = workspace.Part\ncache.invalidate(part)\nprint(workspace.Part == part)  --> false`},
+
+    {name:"cache.iscached", ret:"boolean", tags:["unc","sunc"],
+     desc:"Returns true if an Instance is still present in the internal cache.",
+     syntax:"cache.iscached(instance: Instance): boolean",
+     params:[{n:"instance",t:"Instance",d:"The Instance to check."}],
+     ret_desc:"boolean.",
+     ex:`local p = workspace.Part\nprint(cache.iscached(p))   --> true\ncache.invalidate(p)\nprint(cache.iscached(p))   --> false`},
+
+    {name:"cache.replace", ret:"void", tags:["unc","sunc"],
+     desc:"Replaces an Instance's cache entry with another Instance. Accessing the old object now returns the replacement.",
+     syntax:"cache.replace(original: Instance, replacement: Instance): ()",
+     params:[
+       {n:"original",t:"Instance",d:"The original cached Instance."},
+       {n:"replacement",t:"Instance",d:"The replacement Instance."}],
+     ret_desc:"void.",
+     ex:`local a = workspace.PartA\nlocal b = workspace.PartB\ncache.replace(a, b)`},
+  ]
+},
+{
+  id:"console", icon:"terminal", title:"Console (rconsole)",
+  desc:"Create & control an external console window for output.",
+  fns:[
+    {name:"rconsolecreate", ret:"void", tags:["unc"], aliases:["consolecreate"],
+     desc:"Creates a new console window. Alias: consolecreate.",
+     syntax:"rconsolecreate(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`rconsolecreate()\nrconsolesettitle("My Logger")\nrconsoleprint("Console ready\\n")`},
+
+    {name:"rconsoleprint", ret:"void", tags:["unc"], aliases:["consoleprint"],
+     desc:"Prints text to the console window. May include color codes.",
+     syntax:"rconsoleprint(text: string): ()",
+     params:[{n:"text",t:"string",d:"The text to print."}],
+     ret_desc:"void.",
+     ex:`rconsoleprint("Status: OK\\n")`},
+
+    {name:"rconsoleinfo", ret:"void", tags:["unc"],
+     desc:"Prints an info (blue) message to the console.",
+     syntax:"rconsoleinfo(text: string): ()",
+     params:[{n:"text",t:"string",d:"The info message."}],
+     ret_desc:"void.",
+     ex:`rconsoleinfo("loading module...")`},
+
+    {name:"rconsolewarn", ret:"void", tags:["unc"],
+     desc:"Prints a warning (yellow) message to the console.",
+     syntax:"rconsolewarn(text: string): ()",
+     params:[{n:"text",t:"string",d:"The warning message."}],
+     ret_desc:"void.",
+     ex:`rconsolewarn("value approaching limit")`},
+
+    {name:"rconsoleerr", ret:"void", tags:["unc"],
+     desc:"Prints an error (red) message to the console.",
+     syntax:"rconsoleerr(text: string): ()",
+     params:[{n:"text",t:"string",d:"The error message."}],
+     ret_desc:"void.",
+     ex:`rconsoleerr("connection failed")`},
+
+    {name:"rconsoleinput", ret:"string", tags:["unc"], aliases:["consoleinput"],
+     desc:"Waits for and reads a line of text input from the user in the console (yields).",
+     syntax:"rconsoleinput(): string",
+     params:[],
+     ret_desc:"string — the text the user typed.",
+     ex:`rconsoleprint("Enter name: ")\nlocal name = rconsoleinput()\nrconsoleprint("Hi " .. name .. "\\n")`},
+
+    {name:"rconsolesettitle", ret:"void", tags:["unc"], aliases:["rconsolename","consolesettitle"],
+     desc:"Sets the console window title. Alias: rconsolename.",
+     syntax:"rconsolesettitle(title: string): ()",
+     params:[{n:"title",t:"string",d:"The new title."}],
+     ret_desc:"void.",
+     ex:`rconsolesettitle("Blade Ball Logger v1")`},
+
+    {name:"rconsoleclear", ret:"void", tags:["unc"], aliases:["consoleclear"],
+     desc:"Clears all content from the console window.",
+     syntax:"rconsoleclear(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`rconsoleclear()`},
+
+    {name:"rconsoledestroy", ret:"void", tags:["unc"], aliases:["consoledestroy"],
+     desc:"Closes and destroys the console window.",
+     syntax:"rconsoledestroy(): ()",
+     params:[],
+     ret_desc:"void.",
+     ex:`rconsoledestroy()`},
+  ]
+},
+{
+  id:"actors", icon:"split", title:"Actors & Parallel",
+  desc:"Run code in parallel Actor VMs and communicate across them (sUNC).",
+  fns:[
+    {name:"getactors", ret:"table", tags:["sunc"],
+     desc:"Returns a list of every Actor in the game. Actors run code in separate parallel Luau VMs.",
+     syntax:"getactors(): table",
+     params:[],
+     ret_desc:"table — array of Actor instances.",
+     ex:`for _, actor in pairs(getactors()) do\n    print(actor:GetFullName())\nend`},
+
+    {name:"run_on_actor", ret:"void", tags:["sunc"],
+     desc:"Runs a Lua source string inside the parallel VM of a specific Actor, with optional arguments.",
+     syntax:"run_on_actor(actor: Actor, source: string, ...: any): ()",
+     params:[
+       {n:"actor",t:"Actor",d:"The target Actor."},
+       {n:"source",t:"string",d:"Lua source to execute in that actor."},
+       {n:"...",t:"any",d:"Optional arguments."}],
+     ret_desc:"void.",
+     ex:`local actor = getactors()[1]\nrun_on_actor(actor, [[\n    print("running inside actor:", ...)\n]], "hello")`},
+
+    {name:"create_comm_channel", ret:"(number, BindableEvent)", tags:["sunc"],
+     desc:"Creates a communication channel used to pass data between the main VM and actor VMs. Returns an ID and a channel object.",
+     syntax:"create_comm_channel(): (number, BindableEvent)",
+     params:[],
+     ret_desc:"(channelId, channel).",
+     ex:`local id, channel = create_comm_channel()\nchannel.Event:Connect(function(msg)\n    print("from actor:", msg)\nend)\n-- pass 'id' into the actor via run_on_actor`},
+
+    {name:"get_comm_channel", ret:"BindableEvent", tags:["sunc"],
+     desc:"Retrieves an existing communication channel by its ID — typically called from inside an actor VM to talk back to the main VM.",
+     syntax:"get_comm_channel(id: number): BindableEvent",
+     params:[{n:"id",t:"number",d:"The channel ID from create_comm_channel."}],
+     ret_desc:"BindableEvent — the channel object.",
+     ex:`-- inside an actor:\nlocal channel = get_comm_channel(channelId)\nchannel:Fire("data from the actor")`},
+  ]
+},
+{
+  id:"misc", icon:"package", title:"Miscellaneous",
+  desc:"Utility functions: executor identification, HTTP requests, clipboard and more.",
+  fns:[
+    {name:"identifyexecutor", ret:"string", tags:["unc","sunc"], aliases:["getexecutorname"],
+     desc:"Returns the name and version of the executor in use. Alias: getexecutorname.",
+     syntax:"identifyexecutor(): (string, string)",
+     params:[],
+     ret_desc:"(name, version).",
+     ex:`local name, version = identifyexecutor()\nprint("Executor:", name, version)`},
+
+    {name:"request", ret:"table", tags:["unc","sunc"], aliases:["http.request","http_request","syn.request"],
+     desc:"Sends a custom HTTP request (GET/POST/etc.) with headers and a body. Aliases: http.request, http_request, syn.request. Yields.",
+     syntax:"request(options: table): table",
+     params:[{n:"options",t:"table",d:"{ Url, Method, Headers, Body, ... }"}],
+     ret_desc:"table — { StatusCode, Body, Headers, Success }.",
+     ex:`local res = request({\n    Url = "https://httpbin.org/post",\n    Method = "POST",\n    Headers = { ["Content-Type"] = "application/json" },\n    Body = game:GetService("HttpService"):JSONEncode({ hello = "world" })\n})\nprint(res.StatusCode)  --> 200\nprint(res.Body)`},
+
+    {name:"setclipboard", ret:"void", tags:["unc","sunc"], aliases:["toclipboard"],
+     desc:"Copies text to the system clipboard. Alias: toclipboard.",
+     syntax:"setclipboard(text: string): ()",
+     params:[{n:"text",t:"string",d:"The text to copy."}],
+     ret_desc:"void.",
+     ex:`setclipboard("https://discord.gg/example")\nprint("link copied to clipboard")`},
+
+    {name:"setfpscap", ret:"void", tags:["unc","sunc"],
+     desc:"Sets the Roblox FPS limit. A value of 0 means unlimited.",
+     syntax:"setfpscap(fps: number): ()",
+     params:[{n:"fps",t:"number",d:"The FPS limit (0 = unlimited)."}],
+     ret_desc:"void.",
+     ex:`setfpscap(240)   -- cap at 240 FPS\nsetfpscap(0)     -- unlimited`},
+
+    {name:"queue_on_teleport", ret:"void", tags:["unc","sunc"], aliases:["queueonteleport"],
+     desc:"Queues code to run automatically after the player teleports to another server/place. Alias: queueonteleport.",
+     syntax:"queue_on_teleport(code: string): ()",
+     params:[{n:"code",t:"string",d:"Lua source to execute after teleport."}],
+     ret_desc:"void.",
+     ex:`queue_on_teleport([[\n    loadstring(game:HttpGet("https://example.com/script.lua"))()\n]])`},
+
+    {name:"getobjects", ret:"table", tags:["unc"],
+     desc:"Loads and returns Instances from a Roblox asset (rbxasset/rbxm). Useful for loading external models or UIs.",
+     syntax:"getobjects(assetId: string): table",
+     params:[{n:"assetId",t:"string",d:"Asset URL or content ID."}],
+     ret_desc:"table — array of loaded Instances.",
+     ex:`local objects = getobjects("rbxassetid://1234567")\nlocal model = objects[1]\nmodel.Parent = workspace`},
+
+    {name:"messagebox", ret:"number", tags:["unc"],
+     desc:"Shows a native Windows message box and waits for the user's response (yields).",
+     syntax:"messagebox(text: string, caption: string, flags: number): number",
+     params:[
+       {n:"text",t:"string",d:"The message body."},
+       {n:"caption",t:"string",d:"The dialog title."},
+       {n:"flags",t:"number",d:"Windows button/icon flags."}],
+     ret_desc:"number — the code of the button pressed.",
+     ex:`local result = messagebox("Continue?", "Confirm", 4)  -- Yes/No\nif result == 6 then\n    print("user chose Yes")\nend`},
+
+    {name:"setrbxclipboard", ret:"boolean", tags:["unc"],
+     desc:"Copies Roblox data (e.g. an asset) to the Studio clipboard.",
+     syntax:"setrbxclipboard(data: string): boolean",
+     params:[{n:"data",t:"string",d:"The data to copy."}],
+     ret_desc:"boolean — true on success.",
+     ex:`setrbxclipboard(someAssetData)`},
+  ]
+},
+{
+  id:"websocket", icon:"cable", title:"WebSocket",
+  desc:"Real-time two-way WebSocket connections to external servers.",
+  fns:[
+    {name:"WebSocket.connect", ret:"WebSocket", tags:["unc","sunc"],
+     desc:"Opens a WebSocket connection to a ws:// or wss:// URL. Returns an object with OnMessage & OnClose events plus Send & Close methods.",
+     syntax:"WebSocket.connect(url: string): WebSocket",
+     params:[{n:"url",t:"string",d:"The WebSocket URL (ws:// or wss://)."}],
+     ret_desc:"WebSocket — { Send, Close, OnMessage, OnClose }.",
+     ex:`local ws = WebSocket.connect("ws://localhost:8080")\n\nws.OnMessage:Connect(function(msg)\n    print("received:", msg)\nend)\n\nws.OnClose:Connect(function()\n    print("connection closed")\nend)\n\nws:Send("hello server")\n-- ws:Close()`},
+  ]
+}
+];
+
+const TAG_META = {
+  unc:{cls:"unc",label:"UNC"},
+  sunc:{cls:"sunc",label:"sUNC"},
+  yield:{cls:"yield",label:"Yields"},
+  unsafe:{cls:"unsafe",label:"Unsafe"},
+  optional:{cls:"optional",label:"Optional"}
+};
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function highlight(code){
+  code = esc(code);
+  const KW = ["local","function","end","if","then","else","elseif","for","in","do","while","repeat","until","return","and","or","not","nil","true","false","break"];
+  const BUILTIN = ["print","warn","pairs","ipairs","type","typeof","pcall","xpcall","tostring","tonumber","setmetatable","getmetatable","rawget","rawset","select","unpack","table","string","math","task","game","workspace","Instance","Vector2","Vector3","Color3","os","coroutine","require"];
+  code = code.replace(/(&quot;.*?&quot;|".*?"|'.*?'|\[\[[\s\S]*?\]\])/g, m=>`\x00S\x01${m}\x00E\x01`);
+  code = code.replace(/(--.*?$)/gm, m=>`\x00C\x01${m}\x00E\x01`);
+  code = code.replace(/\b(\d+\.?\d*|0x[0-9a-fA-F]+)\b/g, m=>`\x00N\x01${m}\x00E\x01`);
+  code = code.replace(/\b([a-zA-Z_]\w*)\b/g, w=>{
+    if(KW.includes(w)) return `\x00K\x01${w}\x00E\x01`;
+    if(BUILTIN.includes(w)) return `\x00B\x01${w}\x00E\x01`;
+    return w;
+  });
+  code = code
+    .replace(/\x00S\x01/g,'<span class="s">').replace(/\x00C\x01/g,'<span class="c">')
+    .replace(/\x00N\x01/g,'<span class="n">').replace(/\x00K\x01/g,'<span class="k">')
+    .replace(/\x00B\x01/g,'<span class="b">').replace(/\x00E\x01/g,'</span>');
+  return code;
+}
+
+function fnId(catId,name){return catId+"--"+name.replace(/[^a-zA-Z0-9]/g,"_");}
+
+function renderFn(cat, fn){
+  const tags = fn.tags.map(t=>{
+    const m=TAG_META[t]; if(!m) return "";
+    return `<span class="ftag ${m.cls}">${m.label}</span>`;
+  }).join("");
+  let paramsHtml = "";
+  if(fn.params && fn.params.length){
+    paramsHtml = `<div class="fn-section-label">Parameters</div>
+    <table class="ptable"><thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead><tbody>`
+    + fn.params.map(p=>`<tr><td>${esc(p.n)}</td><td><span class="ptype">${esc(p.t)}</span></td><td>${esc(p.d)}</td></tr>`).join("")
+    + `</tbody></table>`;
+  } else {
+    paramsHtml = `<div class="fn-section-label">Parameters</div><p style="font-size:13px;color:var(--text-faint)">No parameters.</p>`;
+  }
+  const aliases = fn.aliases && fn.aliases.length ? fn.aliases : null;
+  const aliasInline = aliases ? `<span class="alias-inline">aka ${aliases.map(a=>esc(a)).join(", ")}</span>` : "";
+  const aliasHtml = aliases
+    ? `<div class="fn-section-label">Aliases</div><div class="alias-row">${aliases.map(a=>`<code class="inline">${esc(a)}</code>`).join("")}</div>`
+    : "";
+  const searchKey = (fn.name + " " + (aliases ? aliases.join(" ") : "")).toLowerCase();
+  return `<div class="fn" id="${fnId(cat.id,fn.name)}" data-name="${esc(searchKey)}" data-desc="${esc(fn.desc.toLowerCase())}">
+    <div class="fn-head">
+      <div class="fn-name">${esc(fn.name)} <span class="ret">→ ${esc(fn.ret)}</span>${aliasInline}</div>
+      <div class="fn-tags">${tags}<span class="chevron"><i data-lucide="chevron-right"></i></span></div>
+    </div>
+    <div class="fn-body">
+      <div class="fn-desc">${esc(fn.desc)}</div>
+      ${aliasHtml}
+      <div class="fn-section-label">Syntax</div>
+      <pre><button class="copy-btn">copy</button><code>${highlight(fn.syntax)}</code></pre>
+      ${paramsHtml}
+      <div class="fn-section-label">Returns</div>
+      <p style="font-size:13px;color:var(--text-dim)">${esc(fn.ret_desc)}</p>
+      <div class="fn-section-label">Example</div>
+      <pre><button class="copy-btn">copy</button><code>${highlight(fn.ex)}</code></pre>
+    </div>
+  </div>`;
+}
+
+function renderSection(cat){
+  return `<section class="cat-section" id="${cat.id}">
+    <div class="cat-header">
+      <div class="cat-icon"><i data-lucide="${cat.icon}"></i></div>
+      <div class="cat-title"><h2>${esc(cat.title)}</h2><p>${esc(cat.desc)}</p></div>
+    </div>
+    ${cat.fns.map(fn=>renderFn(cat,fn)).join("")}
+  </section>`;
+}
+
+function renderNav(){
+  return DATA.map(cat=>`
+    <div class="nav-group" data-cat="${cat.id}">
+      <div class="nav-cat" data-toggle="${cat.id}">
+        <span>${esc(cat.title)}</span>
+        <span class="cnt">${cat.fns.length}</span>
+      </div>
+      <div class="nav-items" id="navitems-${cat.id}">
+        ${cat.fns.map(fn=>`<a class="nav-link" href="#${fnId(cat.id,fn.name)}" data-name="${fn.name.toLowerCase()}">${esc(fn.name)}</a>`).join("")}
+      </div>
+    </div>`).join("");
+}
+
+document.getElementById("sections").innerHTML = DATA.map(renderSection).join("");
+document.getElementById("nav").innerHTML = renderNav();
+
+const totalFns = DATA.reduce((a,c)=>a+c.fns.length,0);
+let uncCount=0, suncCount=0, aliasCount=0;
+DATA.forEach(c=>c.fns.forEach(f=>{ if(f.tags.includes("unc"))uncCount++; if(f.tags.includes("sunc"))suncCount++; if(f.aliases)aliasCount+=f.aliases.length; }));
+document.getElementById("fnCount").textContent = totalFns + aliasCount;
+document.getElementById("statCat").textContent = DATA.length;
+document.getElementById("statFn").textContent = totalFns;
+document.getElementById("statUnc").textContent = uncCount;
+document.getElementById("statSunc").textContent = suncCount;
+const statAliasEl = document.getElementById("statAlias");
+if(statAliasEl) statAliasEl.textContent = aliasCount;
+
+document.querySelectorAll(".fn-head").forEach(h=>{
+  h.addEventListener("click", ()=> h.parentElement.classList.toggle("open"));
+});
+
+document.querySelectorAll(".copy-btn").forEach(btn=>{
+  btn.addEventListener("click", e=>{
+    e.stopPropagation();
+    const code = btn.parentElement.querySelector("code").innerText;
+    navigator.clipboard.writeText(code).then(()=>{
+      btn.textContent="copied!"; btn.classList.add("done");
+      setTimeout(()=>{btn.textContent="copy"; btn.classList.remove("done");},1400);
+    });
+  });
+});
+
+document.querySelectorAll(".nav-cat").forEach(c=>{
+  c.addEventListener("click", e=>{
+    if(e.target.closest("a")) return;
+    const id = c.getAttribute("data-toggle");
+    document.getElementById("navitems-"+id).classList.toggle("collapsed");
+  });
+});
+
+const navLinks = document.querySelectorAll(".nav-link");
+navLinks.forEach(l=>{
+  l.addEventListener("click", ()=>{
+    const id = l.getAttribute("href").slice(1);
+    const card = document.getElementById(id);
+    if(card){ card.classList.add("open"); }
+    if(window.innerWidth<=900) closeSidebar();
+  });
+});
+
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const id = en.target.id;
+      navLinks.forEach(l=>l.classList.toggle("active", l.getAttribute("href")==="#"+id));
+      const sec = en.target.closest(".cat-section");
+      if(sec){
+        const cat = DATA.find(c=>c.id===sec.id);
+        if(cat) document.getElementById("crumbCat").textContent = cat.title.toLowerCase();
+      }
+    }
+  });
+}, {rootMargin:"-30% 0px -65% 0px"});
+document.querySelectorAll(".fn").forEach(f=>observer.observe(f));
+
+const search = document.getElementById("search");
+const noResults = document.getElementById("noResults");
+search.addEventListener("input", ()=>{
+  const q = search.value.trim().toLowerCase();
+  let anyVisible = false;
+  DATA.forEach(cat=>{
+    const sec = document.getElementById(cat.id);
+    let catVisible = false;
+    cat.fns.forEach(fn=>{
+      const card = document.getElementById(fnId(cat.id,fn.name));
+      const aliasStr = (fn.aliases ? fn.aliases.join(" ") : "").toLowerCase();
+      const match = !q || fn.name.toLowerCase().includes(q) || aliasStr.includes(q) || fn.desc.toLowerCase().includes(q);
+      card.style.display = match ? "" : "none";
+      if(match){catVisible=true; anyVisible=true;}
+      if(q && match) card.classList.add("open"); else if(q) card.classList.remove("open");
+    });
+    sec.style.display = catVisible ? "" : "none";
+    const navGroup = document.querySelector(`.nav-group[data-cat="${cat.id}"]`);
+    let navCatVisible=false;
+    navGroup.querySelectorAll(".nav-link").forEach(l=>{
+      const m = !q || l.getAttribute("data-name").includes(q);
+      l.style.display = m ? "" : "none";
+      if(m) navCatVisible=true;
+    });
+    navGroup.style.display = navCatVisible ? "" : "none";
+  });
+  noResults.classList.toggle("show", !anyVisible);
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="/" && document.activeElement!==search){
+    e.preventDefault(); search.focus();
+  }
+  if(e.key==="Escape"){ search.value=""; search.dispatchEvent(new Event("input")); search.blur(); }
+});
+
+const sidebar=document.getElementById("sidebar");
+const overlay=document.getElementById("overlay");
+function openSidebar(){sidebar.classList.add("open");overlay.classList.add("show");}
+function closeSidebar(){sidebar.classList.remove("open");overlay.classList.remove("show");}
+document.getElementById("menuBtn").addEventListener("click", openSidebar);
+overlay.addEventListener("click", closeSidebar);
+
+window.addEventListener("load", ()=>{
+  if(location.hash){
+    const card = document.querySelector(location.hash);
+    if(card && card.classList.contains("fn")){
+      card.classList.add("open");
+      card.scrollIntoView({block:"center"});
+    }
+  }
+});
+
+function refreshIcons(root){
+  if(window.lucide && typeof window.lucide.createIcons==="function"){
+    try{ window.lucide.createIcons(); }catch(e){}
+  }
+}
+
+(function(){
+  function buildFnIndex(){
+    const idx={};
+    DATA.forEach(cat=>{
+      cat.fns.forEach(fn=>{
+        const entry={name:fn.name,cat:cat.title,catId:cat.id,tags:fn.tags,aliases:fn.aliases||[]};
+        idx[fn.name]=entry;
+        if(fn.aliases) fn.aliases.forEach(a=>{ idx[a]=entry; });
+      });
+    });
+    return idx;
+  }
+
+  function scanOne(code,idx){
+    const tokens=new Set((code.match(/[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*/g)||[]));
+    const hits=new Set();
+    tokens.forEach(tok=>{
+      if(idx[tok]) hits.add(idx[tok].name);
+      tok.split(".").reduce((acc,p)=>{
+        const partial=acc?acc+"."+p:p;
+        if(idx[partial]) hits.add(idx[partial].name);
+        return partial;
+      },"");
+    });
+    return hits;
+  }
+
+  function scanSources(sources,idx){
+    const byName=new Map();
+    const lookup={};
+    DATA.forEach(cat=>cat.fns.forEach(fn=>{ lookup[fn.name]={name:fn.name,cat:cat.title,catId:cat.id,tags:fn.tags,aliases:fn.aliases||[]}; }));
+    sources.forEach(src=>{
+      const hits=scanOne(src.code,idx);
+      hits.forEach(name=>{
+        if(!byName.has(name)) byName.set(name,{...lookup[name],sources:new Set()});
+        byName.get(name).sources.add(src.label);
+      });
+    });
+    return Array.from(byName.values()).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
+  }
+
+  function tagBadge(t){
+    if(t==="sunc") return `<span class="tag alive" style="font-size:10px">sUNC</span>`;
+    if(t==="unc")  return `<span class="tag gone" style="font-size:10px">UNC</span>`;
+    return "";
+  }
+
+  function generateScript(fns,fileCount){
+    if(!fns.length) return "-- No executor functions detected.";
+    const listLines=fns.map(f=>`\t\t"${f.name}",`).join("\n");
+    const header=fileCount>1
+      ? `-- Combined check for ${fileCount} files — ${fns.length} executor function${fns.length===1?"":"s"}`
+      : `-- Detected ${fns.length} executor function${fns.length===1?"":"s"}`;
+    return `${header}
+
+local function checkExecutorSupport()
+\tlocal executor = (identifyexecutor and identifyexecutor())
+\t\tor (getexecutorname and getexecutorname())
+\t\tor "Unknown Executor"
+\tlocal env = (getfenv and getfenv(0)) or _G
+
+\tlocal required = {
+${listLines}
+\t}
+
+\tlocal missing = {}
+\tfor _, name in ipairs(required) do
+\t\tif env[name] == nil then
+\t\t\tmissing[#missing + 1] = name
+\t\tend
+\tend
+
+\tif #missing > 0 then
+\t\tlocal message = ("This Script does not support %s Executor!\\nMissing %d function%s: %s"):format(
+\t\t\texecutor,
+\t\t\t#missing,
+\t\t\t#missing == 1 and "" or "s",
+\t\t\ttable.concat(missing, ", ")
+\t\t)
+\t\tlocal players = game:GetService("Players")
+\t\tlocal lp = players.LocalPlayer
+\t\tif lp then
+\t\t\tlp:Kick(message)
+\t\tend
+\t\terror(message, 0)
+\tend
+
+\tprint(("[Compat] All %d required function%s present on %s."):format(#required, #required == 1 and "" or "s", executor))
+end
+
+checkExecutorSupport()`;
+  }
+
+  function renderResults(fns,fileCount){
+    const res=document.getElementById("detResults");
+    const sumIco=document.getElementById("detSummaryIco");
+    const sumTitle=document.getElementById("detSummaryTitle");
+    const sumDesc=document.getElementById("detSummaryDesc");
+    const fnList=document.getElementById("detFnList");
+    const scriptCode=document.getElementById("detScriptCode");
+
+    const n=fns.length;
+    sumIco.className="det-summary-ico "+(n===0?"yellow":"green");
+    sumIco.innerHTML=`<i data-lucide="${n===0?"alert-triangle":"check"}"></i>`;
+    const scope=fileCount>1?` across ${fileCount} files`:"";
+    sumTitle.textContent=n===0?"No executor functions detected":`${n} executor function${n===1?"":"s"} detected${scope}`;
+
+    const catCounts={};
+    fns.forEach(f=>{ catCounts[f.cat]=(catCounts[f.cat]||0)+1; });
+    const catList=Object.entries(catCounts).map(([c,k])=>`${k} from ${c}`).join(", ");
+    sumDesc.textContent=n===0?"The scanned code does not use any known executor functions.":`Found in: ${catList}`;
+
+    let listHtml=`<div class="det-fn-list-head"><i data-lucide="list-checks"></i> Detected Functions (${n})</div>`;
+    if(n===0){
+      listHtml+=`<div class="det-fn-item"><span style="color:var(--text-faint);font-size:13px">No executor functions found in the scanned code.</span></div>`;
+    } else {
+      fns.forEach(f=>{
+        const badges=f.tags.map(tagBadge).join(" ");
+        const aliasHint=f.aliases.length?`<span style="font-size:11px;color:var(--text-faint);font-family:var(--mono);margin-left:8px">aka ${f.aliases.join(", ")}</span>`:"";
+        const srcHint=(fileCount>1 && f.sources)?`<span class="det-fn-src">${esc(Array.from(f.sources).join(", "))}</span>`:"";
+        listHtml+=`<div class="det-fn-item">
+          <span class="det-fn-name">${esc(f.name)}</span>${aliasHint}
+          ${srcHint}
+          <span class="det-fn-tags">${badges}</span>
+          <span class="det-fn-cat">${esc(f.cat)}</span>
+        </div>`;
+      });
+    }
+    fnList.innerHTML=listHtml;
+
+    scriptCode.textContent=generateScript(fns,fileCount);
+    res.classList.add("show");
+    refreshIcons();
+    res.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  const panel=document.getElementById("detPanel");
+  const backdrop=document.getElementById("detBackdrop");
+  const closeBtn=document.getElementById("detClose");
+  const openBtn=document.getElementById("detBtn");
+
+  function openPanel(){ panel.classList.add("open"); document.body.style.overflow="hidden"; }
+  function closePanel(){ panel.classList.remove("open"); document.body.style.overflow=""; }
+
+  openBtn.addEventListener("click", openPanel);
+  closeBtn.addEventListener("click", closePanel);
+  backdrop.addEventListener("click", closePanel);
+
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape" && panel.classList.contains("open")) closePanel();
+  });
+
+  const drop=document.getElementById("detDrop");
+  const fileInput=document.getElementById("detFile");
+  const codeArea=document.getElementById("detCode");
+  const filesWrap=document.getElementById("detFiles");
+
+  let loadedFiles=[];
+  let fileSeq=0;
+
+  function fmtSize(b){
+    if(b<1024) return b+" B";
+    if(b<1024*1024) return (b/1024).toFixed(1)+" KB";
+    return (b/1024/1024).toFixed(2)+" MB";
+  }
+
+  function renderFileChips(){
+    if(!loadedFiles.length){ filesWrap.innerHTML=""; return; }
+    filesWrap.innerHTML=loadedFiles.map(f=>`
+      <div class="det-file-chip" data-id="${f.id}">
+        <span class="det-file-ico"><i data-lucide="file-code-2"></i></span>
+        <div class="det-file-meta">
+          <div class="det-file-name">${esc(f.name)}</div>
+          <div class="det-file-size">${fmtSize(f.size)} · ${f.lines} lines</div>
+        </div>
+        <button class="det-file-remove" data-remove="${f.id}" title="Remove"><i data-lucide="x"></i></button>
+      </div>`).join("");
+    refreshIcons();
+    filesWrap.querySelectorAll("[data-remove]").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        const id=Number(btn.getAttribute("data-remove"));
+        loadedFiles=loadedFiles.filter(f=>f.id!==id);
+        renderFileChips();
+      });
+    });
+  }
+
+  function addFiles(fileList){
+    const arr=Array.from(fileList).filter(f=>/\.(lua|luau|txt)$/i.test(f.name)||f.type==="");
+    if(!arr.length) return;
+    let pending=arr.length;
+    arr.forEach(f=>{
+      const r=new FileReader();
+      r.onload=ev=>{
+        const code=ev.target.result;
+        loadedFiles.push({id:++fileSeq,name:f.name,size:f.size,lines:(code.match(/\n/g)||[]).length+1,code:code});
+        if(--pending===0) renderFileChips();
+      };
+      r.onerror=()=>{ if(--pending===0) renderFileChips(); };
+      r.readAsText(f);
+    });
+  }
+
+  drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("drag-over");});
+  drop.addEventListener("dragleave",()=>drop.classList.remove("drag-over"));
+  drop.addEventListener("drop",e=>{
+    e.preventDefault();drop.classList.remove("drag-over");
+    if(e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+  });
+  fileInput.addEventListener("change",()=>{
+    if(fileInput.files.length) addFiles(fileInput.files);
+    fileInput.value="";
+  });
+
+  const idx=buildFnIndex();
+
+  document.getElementById("detScanBtn").addEventListener("click",()=>{
+    const sources=loadedFiles.map(f=>({label:f.name,code:f.code}));
+    const pasted=codeArea.value.trim();
+    if(pasted) sources.push({label:"pasted code",code:pasted});
+    if(!sources.length){ codeArea.focus(); return; }
+    const fns=scanSources(sources,idx);
+    renderResults(fns,sources.length);
+  });
+
+  document.getElementById("detClearBtn").addEventListener("click",()=>{
+    codeArea.value="";
+    fileInput.value="";
+    loadedFiles=[];
+    renderFileChips();
+    document.getElementById("detResults").classList.remove("show");
+  });
+
+  document.getElementById("detScriptCopy").addEventListener("click",function(){
+    const text=document.getElementById("detScriptCode").textContent;
+    navigator.clipboard.writeText(text).then(()=>{
+      this.innerHTML='<i data-lucide="check"></i> copied!'; this.classList.add("done");
+      refreshIcons();
+      setTimeout(()=>{ this.innerHTML='<i data-lucide="copy"></i> copy'; this.classList.remove("done"); refreshIcons(); },1500);
+    });
+  });
+})();
+
+refreshIcons();
+</script>
+</body>
+</html>
