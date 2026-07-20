@@ -3,11 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
 <title>Roblox Executor & Luau API Reference — UNC, sUNC & Vendor Functions</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>
 :root{
 --bg:#08090b;
@@ -30,11 +27,11 @@
 --orange:#e0935a;
 --code-bg:#0a0b0d;
 --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -8px rgba(0,0,0,.5);
---mono:'JetBrains Mono','SFMono-Regular',Consolas,Menlo,monospace;
---sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+--mono:ui-monospace,'JetBrains Mono','SF Mono',SFMono-Regular,Consolas,'Liberation Mono',Menlo,monospace;
+--sans:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-padding-top:6.5rem}
 body{
 background:var(--bg);
 color:var(--text);
@@ -45,7 +42,8 @@ font-feature-settings:'cv02','cv03','cv04','cv11';
 -webkit-font-smoothing:antialiased;
 text-rendering:optimizeLegibility;
 }
-[data-lucide],svg.lucide{width:1em;height:1em;stroke-width:2;display:inline-block;vertical-align:middle;flex-shrink:0}
+.ic{width:1em;height:1em;display:inline-block;vertical-align:middle;flex-shrink:0;
+fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 ::selection{background:var(--accent-dim);color:#fff}
 ::-webkit-scrollbar{width:11px;height:11px}
 ::-webkit-scrollbar-track{background:var(--bg)}
@@ -121,6 +119,7 @@ margin-top:6px;
 .nav-items.collapsed{display:none}
 .nav-link{
 display:block;
+min-height:24px;
 padding:5px 12px 5px 18px;
 color:var(--text-dim);
 text-decoration:none;
@@ -159,7 +158,7 @@ padding:6px 12px;border-radius:8px;transition:all .12s;
 border:1px solid transparent;
 display:inline-flex;align-items:center;gap:6px;font-weight:500;
 }
-.tlink [data-lucide]{font-size:14px;opacity:.8}
+.tlink .ic{font-size:14px;opacity:.8}
 .tlink:hover{background:var(--bg-hover);color:var(--text);border-color:var(--border)}
 .brand-ico{display:block;opacity:.85}
 @media(max-width:760px){.topbar-links .tlink{display:none}}
@@ -174,7 +173,7 @@ border-bottom:1px solid var(--border);
 .hero-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;
 letter-spacing:.3px;color:var(--accent);background:var(--accent-soft);
 border:1px solid var(--border-light);padding:5px 12px;border-radius:20px;margin-bottom:18px}
-.hero-eyebrow [data-lucide]{font-size:14px}
+.hero-eyebrow .ic{font-size:14px}
 .hero h1{font-size:42px;font-weight:800;letter-spacing:-1.2px;margin-bottom:16px;line-height:1.1;color:#fafafa}
 .hero h1 .grad{color:var(--accent)}
 .hero p{font-size:16.5px;color:var(--text-dim);max-width:680px;margin-bottom:10px;line-height:1.65}
@@ -217,7 +216,7 @@ padding:22px 24px;
 .stat b{font-size:27px;display:block;color:#fafafa;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .stat span{font-size:11.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.6px;font-weight:500}
 
-.cat-section{margin-bottom:60px;scroll-margin-top:72px}
+.cat-section{margin-bottom:60px}
 .cat-header{
 display:flex;align-items:center;gap:14px;
 margin-bottom:8px;
@@ -229,7 +228,7 @@ display:flex;align-items:center;justify-content:center;
 font-size:20px;flex-shrink:0;color:var(--accent);
 background:var(--accent-soft);border:1px solid var(--border-light);
 }
-.cat-icon [data-lucide]{stroke-width:2}
+.cat-icon .ic{stroke-width:2}
 .cat-title h2{font-size:25px;font-weight:700;letter-spacing:-.5px;color:#fafafa}
 .cat-title p{font-size:13.5px;color:var(--text-faint);margin-top:2px}
 
@@ -239,7 +238,7 @@ border:1px solid var(--border);
 border-radius:13px;
 margin-bottom:18px;
 overflow:hidden;
-scroll-margin-top:74px;
+
 transition:border-color .15s;
 }
 .fn:hover{border-color:var(--border-light)}
@@ -334,15 +333,22 @@ background:var(--bg-alt);
 padding:10px 14px;border-radius:0 8px 8px 0;
 font-size:13px;color:var(--text-dim);margin:9px 0;line-height:1.55;
 }
-.fnote [data-lucide]{margin-top:2px;font-size:15px;color:var(--text-faint)}
+.fnote .ic{margin-top:2px;font-size:15px;color:var(--text-faint)}
 .fnote b{color:var(--text);font-weight:600}
+/* the word carries the meaning too, so severity never depends on colour alone */
+.fnote-label{text-transform:uppercase;letter-spacing:.5px;font-size:11px;font-weight:700;margin-right:2px}
+.fnote.danger .fnote-label{color:var(--red)}
+.fnote.warn .fnote-label{color:var(--yellow)}
+.fnote.tip .fnote-label{color:var(--green)}
+.fnote.info .fnote-label{color:var(--text-faint)}
+mark{background:rgba(232,184,75,.28);color:inherit;border-radius:2px;padding:0 1px}
 .fnote code{font-family:var(--mono);font-size:12.5px;color:var(--orange)}
 .fnote.warn{border-left-color:var(--yellow);background:rgba(232,184,75,.06)}
-.fnote.warn [data-lucide]{color:var(--yellow)}
+.fnote.warn .ic{color:var(--yellow)}
 .fnote.danger{border-left-color:var(--red);background:rgba(240,97,109,.06)}
-.fnote.danger [data-lucide]{color:var(--red)}
+.fnote.danger .ic{color:var(--red)}
 .fnote.tip{border-left-color:var(--green);background:rgba(62,207,154,.06)}
-.fnote.tip [data-lucide]{color:var(--green)}
+.fnote.tip .ic{color:var(--green)}
 
 /* cross references */
 .rel-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
@@ -396,7 +402,7 @@ padding:6px 11px;border-radius:8px;cursor:pointer;transition:all .12s;
 display:inline-flex;align-items:center;gap:6px;
 }
 .tb-btn:hover{background:var(--bg-hover);color:var(--text);border-color:var(--text-faint)}
-.tb-btn [data-lucide]{font-size:14px}
+.tb-btn .ic{font-size:14px}
 .tb-btn.done{color:var(--green);border-color:rgba(62,207,154,.4)}
 @media(max-width:760px){.toolbar{position:static}}
 
@@ -422,30 +428,40 @@ font-size:13px;transition:opacity .12s;
 @keyframes flash{0%,100%{border-color:var(--border)}30%{border-color:var(--accent)}}
 .fn.target{animation:flash 1.6s ease-out}
 
-@media(prefers-reduced-motion:reduce){
-*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
-transition-duration:.01ms!important;scroll-behavior:auto!important}
-html{scroll-behavior:auto}
+/* Opt IN to motion rather than resetting it away. A blanket .01ms override has
+   documented failure modes where an animation's end state carries layout meaning.
+   Smooth scrolling over 170 entries is the main vestibular offender here. */
+@media(prefers-reduced-motion:no-preference){
+html{scroll-behavior:smooth}
+.fn.target{animation:flash 1.6s ease-out}
 }
 
+/* Skip rendering offscreen cards without hiding them: find-in-page, tab order and
+   selection all still reach the content. The intrinsic size keeps the scrollbar stable. */
+.fn{content-visibility:auto;contain-intrinsic-size:auto 200px}
+
 @media print{
-.sidebar,.topbar,.toolbar,.det-panel,.det-btn,.overlay,.copy-btn,.chevron,.no-results{display:none!important}
+.sidebar,.topbar,.toolbar,.det-panel,.det-btn,.overlay,.copy-btn,.chevron,.no-results,.skip-link,.fn-anchor{display:none!important}
 .app{display:block}
 .content{max-width:none;padding:0}
 .fn-body{display:block!important}
-.fn{break-inside:avoid;border-color:#ccc}
+/* without this the deferred cards print blank */
+.fn{content-visibility:visible!important;break-inside:avoid;border-color:#ccc}
+h2,h3,h4{break-after:avoid;break-inside:avoid}
 body{background:#fff;color:#111;font-size:11pt}
 pre,code.inline{background:#f6f6f6;border-color:#ddd;color:#111}
-.fn-name{color:#000}
+.fn-name,.cat-title h2{color:#000}
 a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;color:#555;word-break:break-all}
+a[href^="#"]::after{content:""}
 }
+@page{margin:2cm 1.8cm}
 
 .sources{
 background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
 padding:26px 28px;margin:30px 0 0;
 }
 .sources h3{font-size:18px;margin-bottom:6px;display:flex;align-items:center;gap:9px;letter-spacing:-.3px}
-.sources h3 [data-lucide]{color:var(--accent);font-size:19px}
+.sources h3 .ic{color:var(--accent);font-size:19px}
 .sources p{font-size:13.5px;color:var(--text-dim);margin-bottom:18px}
 .src-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:640px){.src-grid{grid-template-columns:1fr}}
@@ -480,7 +496,7 @@ padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:600;
 letter-spacing:.1px;transition:background .15s,transform .1s;display:flex;align-items:center;gap:7px;
 box-shadow:0 1px 2px rgba(0,0,0,.3);
 }
-.det-btn [data-lucide]{font-size:15px}
+.det-btn .ic{font-size:15px}
 .det-btn:hover{background:var(--accent)}
 .det-btn:active{transform:translateY(1px)}
 
@@ -586,7 +602,7 @@ font-size:14px;font-weight:600;font-family:var(--sans);cursor:pointer;
 transition:background .15s,transform .1s;display:inline-flex;align-items:center;gap:8px;
 box-shadow:0 1px 2px rgba(0,0,0,.3);
 }
-.det-scan [data-lucide]{font-size:16px}
+.det-scan .ic{font-size:16px}
 .det-scan:hover{background:var(--accent)}
 .det-scan:active{transform:translateY(1px)}
 .det-clear{
@@ -649,7 +665,7 @@ color:var(--text-dim);font-size:11.5px;padding:5px 11px;border-radius:7px;
 cursor:pointer;font-family:var(--sans);transition:all .12s;
 display:inline-flex;align-items:center;gap:5px;
 }
-.det-script-copy [data-lucide]{font-size:13px}
+.det-script-copy .ic{font-size:13px}
 .det-script-copy:hover{border-color:var(--accent);color:var(--accent)}
 .det-script-copy.done{color:var(--green);border-color:var(--green)}
 .det-script-code{
@@ -669,6 +685,63 @@ max-height:340px;overflow-y:auto;
 </style>
 </head>
 <body>
+<!-- icon-sprite:start -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<!-- Lucide v1.25.0 — ISC licence — https://lucide.dev -->
+<defs>
+<symbol id="i-binary" viewBox="0 0 24 24"><rect x="14" y="14" width="4" height="6" rx="2" /><rect x="6" y="4" width="4" height="6" rx="2" /><path d="M6 20h4" /><path d="M14 10h4" /><path d="M6 14h2v6" /><path d="M14 4h2v6" /></symbol>
+<symbol id="i-book-marked" viewBox="0 0 24 24"><path d="M10 2v8l3-3 3 3V2" /><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /></symbol>
+<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></symbol>
+<symbol id="i-book-open-text" viewBox="0 0 24 24"><path d="M12 7v14" /><path d="M16 12h2" /><path d="M16 8h2" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /><path d="M6 12h2" /><path d="M6 8h2" /></symbol>
+<symbol id="i-boxes" viewBox="0 0 24 24"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z" /><path d="m7 16.5-4.74-2.85" /><path d="m7 16.5 5-3" /><path d="M7 16.5v5.17" /><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z" /><path d="m17 16.5-5-3" /><path d="m17 16.5 4.74-2.85" /><path d="M17 16.5v5.17" /><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z" /><path d="M12 8 7.26 5.15" /><path d="m12 8 4.74-2.85" /><path d="M12 13.5V8" /></symbol>
+<symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" /><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" /></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24"><path d="M12 20v-9" /><path d="M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z" /><path d="M14.12 3.88 16 2" /><path d="M21 21a4 4 0 0 0-3.81-4" /><path d="M21 5a4 4 0 0 1-3.55 3.97" /><path d="M22 13h-4" /><path d="M3 21a4 4 0 0 1 3.81-4" /><path d="M3 5a4 4 0 0 0 3.55 3.97" /><path d="M6 13H2" /><path d="m8 2 1.88 1.88" /><path d="M9 7.13V6a3 3 0 1 1 6 0v1.13" /></symbol>
+<symbol id="i-cable" viewBox="0 0 24 24"><path d="M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" /><path d="M17 21v-2" /><path d="M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10" /><path d="M21 21v-2" /><path d="M3 5V3" /><path d="M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z" /><path d="M7 5V3" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="i-chevrons-down-up" viewBox="0 0 24 24"><path d="m7 20 5-5 5 5" /><path d="m7 4 5 5 5-5" /></symbol>
+<symbol id="i-chevrons-up-down" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></symbol>
+<symbol id="i-circle-slash" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><line x1="9" x2="15" y1="15" y2="9" /></symbol>
+<symbol id="i-code-2" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4" /><path d="m6 8-4 4 4 4" /><path d="m14.5 4-5 16" /></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+<symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5V19A9 3 0 0 0 21 19V5" /><path d="M3 12A9 3 0 0 0 21 12" /></symbol>
+<symbol id="i-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m5 16-3 3 3 3" /><path d="m9 22 3-3-3-3" /></symbol>
+<symbol id="i-file-down" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M12 18v-6" /><path d="m9 15 3 3 3-3" /></symbol>
+<symbol id="i-file-up" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M12 12v6" /><path d="m15 15-3-3-3 3" /></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></symbol>
+<symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol>
+<symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" /></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></symbol>
+<symbol id="i-globe-2" viewBox="0 0 24 24"><path d="M21.54 15H17a2 2 0 0 0-2 2v4.54" /><path d="M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17" /><path d="M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05" /><circle cx="12" cy="12" r="10" /></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
+<symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="i-library" viewBox="0 0 24 24"><path d="m16 6 4 14" /><path d="M12 6v14" /><path d="M8 8v12" /><path d="M4 4v16" /></symbol>
+<symbol id="i-lightbulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></symbol>
+<symbol id="i-link-2" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2" /><path d="M15 7h2a5 5 0 1 1 0 10h-2" /><line x1="8" x2="16" y1="12" y2="12" /></symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8" /><path d="M13 12h8" /><path d="M13 19h8" /><path d="m3 17 2 2 4-4" /><path d="m3 7 2 2 4-4" /></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></symbol>
+<symbol id="i-mouse-pointer-click" viewBox="0 0 24 24"><path d="M14 4.1 12 6" /><path d="m5.1 8-2.9-.8" /><path d="m6 12-1.9 2" /><path d="M7.2 2.2 8 5.1" /><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z" /></symbol>
+<symbol id="i-octagon-alert" viewBox="0 0 24 24"><path d="M12 16h.01" /><path d="M12 8v4" /><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z" /></symbol>
+<symbol id="i-package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /><path d="M12 22V12" /><polyline points="3.29 7 12 12 20.71 7" /><path d="m7.5 4.27 9 5.15" /></symbol>
+<symbol id="i-pen-tool" viewBox="0 0 24 24"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z" /><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18" /><path d="m2.3 2.3 7.286 7.286" /><circle cx="11" cy="11" r="2" /></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><path d="M16.247 7.761a6 6 0 0 1 0 8.478" /><path d="M19.075 4.933a10 10 0 0 1 0 14.134" /><path d="M4.925 19.067a10 10 0 0 1 0-14.134" /><path d="M7.753 16.239a6 6 0 0 1 0-8.478" /><circle cx="12" cy="12" r="2" /></symbol>
+<symbol id="i-scan-search" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="3" /><path d="m16 16-1.9-1.9" /></symbol>
+<symbol id="i-scroll-text" viewBox="0 0 24 24"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="i-search-check" viewBox="0 0 24 24"><path d="m8 11 2 2 4-4" /><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></symbol>
+<symbol id="i-search-code" viewBox="0 0 24 24"><path d="m13 13.5 2-2.5-2-2.5" /><path d="m21 21-4.3-4.3" /><path d="M9 8.5 7 11l2 2.5" /><circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="i-search-x" viewBox="0 0 24 24"><path d="m13.5 8.5-5 5" /><path d="m8.5 8.5 5 5" /><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></symbol>
+<symbol id="i-share-2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></symbol>
+<symbol id="i-split" viewBox="0 0 24 24"><path d="M16 3h5v5" /><path d="M8 3H3v5" /><path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3" /><path d="m15 9 6-6" /></symbol>
+<symbol id="i-terminal" viewBox="0 0 24 24"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></symbol>
+<symbol id="i-terminal-square" viewBox="0 0 24 24"><path d="m7 11 2-2-2-2" /><path d="M11 13h4" /><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /></symbol>
+<symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+</defs>
+</svg>
+<!-- icon-sprite:end -->
 <a class="skip-link" href="#content">Skip to content</a>
 <div class="overlay" id="overlay"></div>
 <div class="app">
@@ -676,12 +749,12 @@ max-height:340px;overflow-y:auto;
 <aside class="sidebar" id="sidebar">
 <div class="sidebar-head">
 <a href="#top" class="logo">
-<div class="logo-mark"><i data-lucide="terminal-square"></i></div>
+<div class="logo-mark"><svg class="ic" aria-hidden="true"><use href="#i-terminal-square"/></svg></div>
 <div class="logo-text"><b>UNC&nbsp;/&nbsp;sUNC</b><span>Executor API Docs</span></div>
 </a>
 <div class="search-wrap">
 <span class="search-ico">
-<i data-lucide="search"></i>
+<svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
 </span>
 <input type="text" id="search" placeholder="Search functions… (e.g. hookfunction)" autocomplete="off">
 </div>
@@ -691,14 +764,14 @@ max-height:340px;overflow-y:auto;
 
 <main class="main">
 <div class="topbar">
-<button class="menu-btn" id="menuBtn"><i data-lucide="menu"></i></button>
+<button class="menu-btn" id="menuBtn"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
 <div class="crumb"><b>docs</b> / <span id="crumbCat">overview</span></div>
 <div class="topbar-spacer"></div>
 <div class="topbar-links">
-<a class="tlink" href="https://docs.sunc.su/" target="_blank" rel="noopener"><i data-lucide="book-open"></i> sUNC Docs</a>
-<a class="tlink" href="https://github.com/unified-naming-convention/NamingStandard" target="_blank" rel="noopener"><img class="brand-ico" src="https://cdn.simpleicons.org/github/a1a1aa" alt="" width="14" height="14"> GitHub</a>
+<a class="tlink" href="https://docs.sunc.su/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg> sUNC Docs</a>
+<a class="tlink" href="https://github.com/unified-naming-convention/NamingStandard" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg> GitHub</a>
 <button class="det-btn" id="detBtn">
-<i data-lucide="scan-search"></i>
+<svg class="ic" aria-hidden="true"><use href="#i-scan-search"/></svg>
 Detector
 </button>
 </div>
@@ -708,7 +781,7 @@ Detector
 <span id="top"></span>
 
 <section class="hero">
-<div class="hero-eyebrow"><i data-lucide="book-open"></i> Executor API Reference</div>
+<div class="hero-eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg> Executor API Reference</div>
 <h1>The <span class="grad">Roblox Executor</span><br>&amp; Luau API Reference</h1>
 <p>Every function a Roblox executor exposes — the UNC and sUNC standards, vendor extensions, the Luau runtime itself, and the widely-cited names that turn out not to exist. Each entry carries its syntax, parameters, return shape, real caveats, and a working example.</p>
 <p style="font-size:14px;color:var(--text-faint)">UNC (<i>Unified Naming Convention</i>) standardized function names across executors. sUNC (<i>senS' Unified Naming Convention</i>) succeeded it, testing whether a function <b>actually behaves correctly</b> rather than whether the name merely exists — and dropping a number of UNC functions along the way.</p>
@@ -770,64 +843,64 @@ Detector
 <button class="fchip" data-tag="nonstandard">Non-standard <span class="n" id="cNon">0</span></button>
 <button class="fchip" data-tag="myth">Myths <span class="n" id="cMyth">0</span></button>
 <div class="tb-spacer"></div>
-<button class="tb-btn" id="expandBtn"><i data-lucide="chevrons-down-up"></i> Expand all</button>
-<button class="tb-btn" id="mdBtn"><i data-lucide="file-down"></i> Export Markdown</button>
+<button class="tb-btn" id="expandBtn"><svg class="ic" aria-hidden="true"><use href="#i-chevrons-down-up"/></svg> Expand all</button>
+<button class="tb-btn" id="mdBtn"><svg class="ic" aria-hidden="true"><use href="#i-file-down"/></svg> Export Markdown</button>
 </div>
 
 <div id="sections"></div>
 
 <div class="no-results" id="noResults">
-<div class="big"><i data-lucide="search-x"></i></div>
+<div class="big"><svg class="ic" aria-hidden="true"><use href="#i-search-x"/></svg></div>
 <b>No functions match your search</b>
 <p style="margin-top:6px">Try a different keyword.</p>
 </div>
 
 <div class="sources">
-<h3><i data-lucide="library"></i> Documentation Sources</h3>
+<h3><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg> Documentation Sources</h3>
 <p>Function data was gathered and verified from the following official sources:</p>
 <div class="src-grid">
 <a class="src" href="https://docs.sunc.su/" target="_blank" rel="noopener">
-<div class="src-ico"><i data-lucide="book-open-text"></i></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-open-text"/></svg></div>
 <div><b>sUNC Documentation</b><span>docs.sunc.su</span></div>
 </a>
 <a class="src" href="https://sunc.su/" target="_blank" rel="noopener">
-<div class="src-ico"><i data-lucide="globe"></i></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></div>
 <div><b>sUNC Checker</b><span>sunc.su</span></div>
 </a>
 <a class="src" href="https://github.com/unified-naming-convention/NamingStandard" target="_blank" rel="noopener">
-<div class="src-ico"><img src="https://cdn.simpleicons.org/github/e6e9ef" alt="" width="20" height="20"></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-library"/></svg></div>
 <div><b>UNC NamingStandard</b><span>github.com/unified-naming-convention</span></div>
 </a>
 <a class="src" href="https://github.com/unified-naming-convention/NamingStandard/blob/main/UNCCheckEnv.lua" target="_blank" rel="noopener">
-<div class="src-ico"><i data-lucide="file-code-2"></i></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-file-code-2"/></svg></div>
 <div><b>UNCCheckEnv.lua</b><span>test environment script</span></div>
 </a>
 <a class="src" href="https://penguins-organization-2.gitbook.io/sunc-docs" target="_blank" rel="noopener">
-<div class="src-ico"><img src="https://cdn.simpleicons.org/gitbook/e6e9ef" alt="" width="20" height="20"></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-open-text"/></svg></div>
 <div><b>sUNC GitBook</b><span>penguins-organization-2.gitbook.io</span></div>
 </a>
 <a class="src" href="https://luau.org/library" target="_blank" rel="noopener">
-<div class="src-ico"><i data-lucide="braces"></i></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-braces"/></svg></div>
 <div><b>Luau Language Reference</b><span>luau.org</span></div>
 </a>
 <a class="src" href="https://create.roblox.com/docs/reference/engine" target="_blank" rel="noopener">
-<div class="src-ico"><i data-lucide="gamepad-2"></i></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-gamepad-2"/></svg></div>
 <div><b>Roblox Engine Reference</b><span>create.roblox.com</span></div>
 </a>
 <a class="src" href="https://docs.potassium.pro/" target="_blank" rel="noopener">
-<div class="src-ico"><i data-lucide="book-marked"></i></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-book-marked"/></svg></div>
 <div><b>Potassium API</b><span>docs.potassium.pro</span></div>
 </a>
 <a class="src" href="https://seliware.com/docs" target="_blank" rel="noopener">
-<div class="src-ico"><i data-lucide="split"></i></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-split"/></svg></div>
 <div><b>Seliware — Actor API</b><span>seliware.com/docs</span></div>
 </a>
 <a class="src" href="https://celeryrblx.github.io/lua/rnet/" target="_blank" rel="noopener">
-<div class="src-ico"><i data-lucide="share-2"></i></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-share-2"/></svg></div>
 <div><b>rnet — Packet Layer</b><span>celeryrblx.github.io</span></div>
 </a>
 <a class="src" href="https://robloxapi.github.io/ref/" target="_blank" rel="noopener">
-<div class="src-ico"><i data-lucide="history"></i></div>
+<div class="src-ico"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg></div>
 <div><b>Roblox API History</b><span>robloxapi.github.io</span></div>
 </a>
 </div>
@@ -849,21 +922,21 @@ Detector
 <div class="det-backdrop" id="detBackdrop"></div>
 <div class="det-drawer">
 <div class="det-head">
-<div class="det-head-ico"><i data-lucide="scan-search"></i></div>
+<div class="det-head-ico"><svg class="ic" aria-hidden="true"><use href="#i-scan-search"/></svg></div>
 <div class="det-head-text">
 <h2>Executor Compatibility Detector</h2>
 <p>Upload one or more Luau scripts — detect which executor functions they use and generate a single compatibility check.</p>
 </div>
-<button class="det-close" id="detClose"><i data-lucide="x"></i></button>
+<button class="det-close" id="detClose"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
 </div>
 <div class="det-body" id="detBody">
 
 <div class="det-drop" id="detDrop">
 <input type="file" id="detFile" accept=".lua,.luau,.txt" multiple>
-<div class="det-drop-ico"><i data-lucide="file-up"></i></div>
+<div class="det-drop-ico"><svg class="ic" aria-hidden="true"><use href="#i-file-up"/></svg></div>
 <h3>Drop your <code>.lua</code> / <code>.luau</code> files here</h3>
 <p>Drag and drop or click to browse — multiple files supported</p>
-<label for="detFile" class="det-drop-btn"><i data-lucide="folder-open"></i> Browse files…</label>
+<label for="detFile" class="det-drop-btn"><svg class="ic" aria-hidden="true"><use href="#i-folder-open"/></svg> Browse files…</label>
 </div>
 
 <div class="det-files" id="detFiles"></div>
@@ -873,23 +946,23 @@ Detector
 <textarea class="det-textarea" id="detCode" placeholder="-- Paste your Luau script here...&#10;local result = getrawmetatable(game)&#10;hookfunction(oldFn, newFn)"></textarea>
 
 <div class="det-actions">
-<button class="det-scan" id="detScanBtn"><i data-lucide="search-check"></i> Scan for Executor Functions</button>
+<button class="det-scan" id="detScanBtn"><svg class="ic" aria-hidden="true"><use href="#i-search-check"/></svg> Scan for Executor Functions</button>
 <button class="det-clear" id="detClearBtn">Clear</button>
 </div>
 
 <div class="det-results" id="detResults">
 <div class="det-summary" id="detSummary">
-<div class="det-summary-ico green" id="detSummaryIco"><i data-lucide="check"></i></div>
+<div class="det-summary-ico green" id="detSummaryIco"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div>
 <div><h3 id="detSummaryTitle">0 executor functions detected</h3><p id="detSummaryDesc">Scan a script to see results.</p></div>
 </div>
 <div class="det-fn-list" id="detFnList">
-<div class="det-fn-list-head"><i data-lucide="list-checks"></i> Detected Functions</div>
+<div class="det-fn-list-head"><svg class="ic" aria-hidden="true"><use href="#i-list-checks"/></svg> Detected Functions</div>
 </div>
 <div class="det-script-wrap">
 <div class="det-script-head">
-<i data-lucide="code-2"></i>
+<svg class="ic" aria-hidden="true"><use href="#i-code-2"/></svg>
 <span>Generated Compatibility Script</span>
-<button class="det-script-copy" id="detScriptCopy"><i data-lucide="copy"></i> copy</button>
+<button class="det-script-copy" id="detScriptCopy"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> copy</button>
 </div>
 <div class="det-script-code" id="detScriptCode"></div>
 </div>
@@ -3214,56 +3287,63 @@ function renderFn(cat, fn){
   const isMyth = fn.tags.includes("myth");
 
   // notes: [{t:"warn"|"danger"|"tip"|"info", d:"text with `code` and **bold**"}]
-  const notesHtml = (fn.notes||[]).map(n=>{
-    const kind = n.t || "info";
-    return `<div class="fnote ${kind}"><i data-lucide="${NOTE_ICON[kind]||NOTE_ICON.info}"></i><div>${rich(n.d)}</div></div>`;
-  }).join("");
+  // Sorted by severity so a danger never sits below an info — when everything is
+  // red, nothing is. The visible word carries the meaning, not just the colour.
+  const NOTE_RANK = {danger:0, warn:1, tip:2, info:3};
+  const NOTE_WORD = {danger:"Warning", warn:"Caution", tip:"Tip", info:"Note"};
+  const notesHtml = (fn.notes||[])
+    .slice()
+    .sort((a,b)=>(NOTE_RANK[a.t||"info"]??3)-(NOTE_RANK[b.t||"info"]??3))
+    .map(n=>{
+      const kind = n.t || "info";
+      return `<div class="fnote ${kind}"><svg class="ic" aria-hidden="true"><use href="#i-${NOTE_ICON[kind]||NOTE_ICON.info}"/></svg><div><b class="fnote-label">${NOTE_WORD[kind]}</b> ${rich(n.d)}</div></div>`;
+    }).join("");
 
   let paramsHtml = "";
   if(fn.params && fn.params.length){
-    paramsHtml = `<div class="fn-section-label">Parameters</div>${rowsTable(fn.params)}`;
+    paramsHtml = `<h4 class="fn-section-label">Parameters</h4>${rowsTable(fn.params)}`;
   } else if(!isMyth && fn.syntax){
-    paramsHtml = `<div class="fn-section-label">Parameters</div><p style="font-size:13px;color:var(--text-faint)">No parameters.</p>`;
+    paramsHtml = `<h4 class="fn-section-label">Parameters</h4><p style="font-size:13px;color:var(--text-faint)">No parameters.</p>`;
   }
 
   // fields: [{label:"Connection object", rows:[{n,t,d}], headers?:[..]}]
   const fieldsHtml = (fn.fields||[]).map(g=>
-    `<div class="fn-section-label">${esc(g.label)}</div>${rowsTable(g.rows, g.headers)}`
+    `<h4 class="fn-section-label">${esc(g.label)}</h4>${rowsTable(g.rows, g.headers)}`
   ).join("");
 
   const aliases = fn.aliases && fn.aliases.length ? fn.aliases : null;
   const aliasInline = aliases ? `<span class="alias-inline">aka ${aliases.map(a=>esc(a)).join(", ")}</span>` : "";
   const aliasHtml = aliases
-    ? `<div class="fn-section-label">Aliases</div><div class="alias-row">${aliases.map(a=>`<code class="inline">${esc(a)}</code>`).join("")}</div>`
+    ? `<h4 class="fn-section-label">Aliases</h4><div class="alias-row">${aliases.map(a=>`<code class="inline">${esc(a)}</code>`).join("")}</div>`
     : "";
 
   const idx = fnIndex();
   const rel = (fn.related||[]).filter(r=>idx[r]);
   const relHtml = rel.length
-    ? `<div class="fn-section-label">See also</div><div class="rel-row">${rel.map(r=>{
+    ? `<h4 class="fn-section-label">See also</h4><div class="rel-row">${rel.map(r=>{
         const t = idx[r];
         return `<a href="#${fnId(t.catId,t.name)}">${esc(r)}</a>`;
       }).join("")}</div>`
     : "";
 
   const syntaxHtml = fn.syntax
-    ? `<div class="fn-section-label">Syntax</div><pre><button class="copy-btn">copy</button><code>${highlight(fn.syntax)}</code></pre>`
+    ? `<h4 class="fn-section-label">Syntax</h4><pre><button class="copy-btn">copy</button><code>${highlight(fn.syntax)}</code></pre>`
     : "";
   const returnsHtml = fn.ret_desc
-    ? `<div class="fn-section-label">Returns</div><p style="font-size:13px;color:var(--text-dim)">${rich(fn.ret_desc)}</p>`
+    ? `<h4 class="fn-section-label">Returns</h4><p style="font-size:13px;color:var(--text-dim)">${rich(fn.ret_desc)}</p>`
     : "";
   const exHtml = fn.ex
-    ? `<div class="fn-section-label">${isMyth ? "Use this instead" : "Example"}</div><pre><button class="copy-btn">copy</button><code>${highlight(fn.ex)}</code></pre>`
+    ? `<h4 class="fn-section-label">${isMyth ? "Use this instead" : "Example"}</h4><pre><button class="copy-btn">copy</button><code>${highlight(fn.ex)}</code></pre>`
     : "";
   const srcHtml = fn.src
-    ? `<div class="fn-section-label">Source</div><div class="rel-row"><a href="${esc(fn.src)}" target="_blank" rel="noopener">${esc(fn.src.replace(/^https?:\/\//,"").slice(0,72))}</a></div>`
+    ? `<h4 class="fn-section-label">Source</h4><div class="rel-row"><a href="${esc(fn.src)}" target="_blank" rel="noopener">${esc(fn.src.replace(/^https?:\/\//,"").slice(0,72))}</a></div>`
     : "";
 
   const searchKey = (fn.name + " " + (aliases ? aliases.join(" ") : "")).toLowerCase();
   return `<div class="fn${isMyth?" myth":""}" id="${fnId(cat.id,fn.name)}" data-name="${esc(searchKey)}" data-desc="${esc(fn.desc.toLowerCase())}" data-tags="${esc(fn.tags.join(" "))}">
     <div class="fn-head" role="button" tabindex="0" aria-expanded="false" aria-controls="${fnId(cat.id,fn.name)}-body">
-      <div class="fn-name">${esc(fn.name)}${fn.ret?` <span class="ret">→ ${esc(fn.ret)}</span>`:""}${aliasInline}<a class="fn-anchor" href="#${fnId(cat.id,fn.name)}" title="Copy link to this function" aria-label="Copy link to ${esc(fn.name)}">#</a></div>
-      <div class="fn-tags">${tags}<span class="chevron"><i data-lucide="chevron-right"></i></span></div>
+      <h3 class="fn-name"><span class="fn-nm">${esc(fn.name)}</span>${fn.ret?` <span class="ret">→ ${esc(fn.ret)}</span>`:""}${aliasInline}<a class="fn-anchor" href="#${fnId(cat.id,fn.name)}" title="Copy link to this function" aria-label="Copy link to ${esc(fn.name)}">#</a></h3>
+      <div class="fn-tags">${tags}<span class="chevron"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></div>
     </div>
     <div class="fn-body" id="${fnId(cat.id,fn.name)}-body">
       <div class="fn-desc">${rich(fn.desc)}</div>
@@ -3283,7 +3363,7 @@ function renderFn(cat, fn){
 function renderSection(cat){
   return `<section class="cat-section" id="${cat.id}">
     <div class="cat-header">
-      <div class="cat-icon"><i data-lucide="${cat.icon}"></i></div>
+      <div class="cat-icon"><svg class="ic" aria-hidden="true"><use href="#i-${cat.icon}"/></svg></div>
       <div class="cat-title"><h2>${esc(cat.title)}</h2><p>${esc(cat.desc)}</p></div>
     </div>
     ${cat.fns.map(fn=>renderFn(cat,fn)).join("")}
@@ -3395,7 +3475,12 @@ const observer = new IntersectionObserver(entries=>{
   entries.forEach(en=>{
     if(en.isIntersecting){
       const id = en.target.id;
-      navLinks.forEach(l=>l.classList.toggle("active", l.getAttribute("href")==="#"+id));
+      navLinks.forEach(l=>{
+        const on = l.getAttribute("href") === "#" + id;
+        l.classList.toggle("active", on);
+        // "location" is the correct value for position within a single document
+        if(on) l.setAttribute("aria-current","location"); else l.removeAttribute("aria-current");
+      });
       const sec = en.target.closest(".cat-section");
       if(sec){
         const cat = DATA.find(c=>c.id===sec.id);
@@ -3410,6 +3495,35 @@ const search = document.getElementById("search");
 const noResults = document.getElementById("noResults");
 const activeTags = new Set();
 
+// Ranking ladder. Substring position beats edit distance for identifier search —
+// people usually know the start of the name they want, so a typo is less likely
+// than not having typed the whole thing. Lower score wins.
+function scoreEntry(fn, q){
+  if(!q) return 0;
+  const name = fn.name.toLowerCase();
+  const aliases = (fn.aliases || []).map(a=>a.toLowerCase());
+
+  if(name === q) return 0;
+  if(aliases.some(a=>a === q)) return 1;
+  if(name.startsWith(q)) return 2;
+  if(aliases.some(a=>a.startsWith(q))) return 3;
+  // match after a dot or colon, so "hash" finds "crypt.hash"
+  if(/[.:]/.test(name) && name.split(/[.:]/).some(p=>p.startsWith(q))) return 4;
+  if(name.includes(q)) return 5;
+  if(aliases.some(a=>a.includes(q))) return 6;
+  if((fn.syntax || "").toLowerCase().includes(q)) return 7;
+  if(fn.desc.toLowerCase().includes(q)) return 8;
+  return Infinity;
+}
+
+// Wrap the matched range in <mark>, built from character offsets rather than
+// string replacement so nothing user-typed is ever interpolated as HTML.
+function markMatch(text, q){
+  const at = text.toLowerCase().indexOf(q);
+  if(!q || at === -1) return esc(text);
+  return esc(text.slice(0, at)) + "<mark>" + esc(text.slice(at, at + q.length)) + "</mark>" + esc(text.slice(at + q.length));
+}
+
 function applyFilters(){
   const q = search.value.trim().toLowerCase();
   const filtering = q.length > 0 || activeTags.size > 0;
@@ -3421,12 +3535,9 @@ function applyFilters(){
 
     cat.fns.forEach(fn=>{
       const card = document.getElementById(fnId(cat.id,fn.name));
-      const aliasStr = (fn.aliases ? fn.aliases.join(" ") : "").toLowerCase();
-      const textMatch = !q
-        || fn.name.toLowerCase().includes(q)
-        || aliasStr.includes(q)
-        || fn.desc.toLowerCase().includes(q)
-        || (fn.syntax || "").toLowerCase().includes(q);
+      const rank = scoreEntry(fn, q);
+      const textMatch = rank !== Infinity;
+      card.dataset.rank = rank;
       // tag chips are OR'd against each other, AND'd with the text query
       const tagMatch = activeTags.size === 0 || fn.tags.some(t=>activeTags.has(t));
       const match = textMatch && tagMatch;
@@ -3435,7 +3546,30 @@ function applyFilters(){
       if(match){ catVisible = true; anyVisible = true; }
       // auto-expand while searching by text, but not when only filtering by tag
       if(q) card.classList.toggle("open", match);
+
+      // highlight the matched run in the entry name
+      const nameEl = card.querySelector(".fn-nm");
+      if(nameEl){
+        const html = q ? markMatch(fn.name, q) : esc(fn.name);
+        if(nameEl.dataset.hl !== html){ nameEl.dataset.hl = html; nameEl.innerHTML = html; }
+      }
     });
+
+    // Reorder so the best matches sit at the top. 174 nodes reflow in well under
+    // a frame, so this is cheaper than it looks.
+    if(q){
+      const ordered = [...sec.querySelectorAll(".fn")]
+        .filter(c=>c.style.display !== "none")
+        .sort((a,b)=>(+a.dataset.rank) - (+b.dataset.rank)
+                  || a.id.length - b.id.length);
+      ordered.forEach(c=>sec.appendChild(c));
+    } else if(sec.dataset.reordered === "1"){
+      cat.fns.forEach(fn=>{
+        const c = document.getElementById(fnId(cat.id, fn.name));
+        if(c) sec.appendChild(c);
+      });
+    }
+    sec.dataset.reordered = q ? "1" : "0";
 
     sec.style.display = catVisible ? "" : "none";
     const navGroup = document.querySelector(`.nav-group[data-cat="${cat.id}"]`);
@@ -3472,8 +3606,8 @@ expandBtn.addEventListener("click", ()=>{
   const shouldOpen = cards.some(c=>!c.classList.contains("open"));
   cards.forEach(c=>c.classList.toggle("open", shouldOpen));
   expandBtn.innerHTML = shouldOpen
-    ? '<i data-lucide="chevrons-down-up"></i> Collapse all'
-    : '<i data-lucide="chevrons-up-down"></i> Expand all';
+    ? '<svg class="ic" aria-hidden="true"><use href="#i-chevrons-down-up"/></svg> Collapse all'
+    : '<svg class="ic" aria-hidden="true"><use href="#i-chevrons-up-down"/></svg> Expand all';
   refreshIcons();
 });
 
@@ -3562,20 +3696,35 @@ document.getElementById("mdBtn").addEventListener("click", ()=>{
 
   const btn = document.getElementById("mdBtn");
   btn.classList.add("done");
-  btn.innerHTML = '<i data-lucide="check"></i> Downloaded';
+  btn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Downloaded';
   refreshIcons();
   setTimeout(()=>{
     btn.classList.remove("done");
-    btn.innerHTML = '<i data-lucide="file-down"></i> Export Markdown';
+    btn.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-file-down"/></svg> Export Markdown';
     refreshIcons();
   }, 2000);
 });
 
+function isTypingContext(el){
+  return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+}
+
 document.addEventListener("keydown", e=>{
-  if(e.key==="/" && document.activeElement!==search){
-    e.preventDefault(); search.focus();
+  // never swallow keys mid-composition on an IME
+  if(e.isComposing || e.keyCode === 229) return;
+
+  // Cmd/Ctrl+K is the app convention, "/" is the docs convention — support both.
+  // Match on e.key, not e.code: "/" sits on a different physical key on several
+  // non-QWERTY layouts.
+  if((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey)){
+    e.preventDefault(); search.focus(); search.select(); return;
   }
-  if(e.key==="Escape"){ search.value=""; search.dispatchEvent(new Event("input")); search.blur(); }
+  if(e.key === "/" && !isTypingContext(document.activeElement)){
+    e.preventDefault(); search.focus(); return;
+  }
+  if(e.key === "Escape"){
+    search.value = ""; applyFilters(); search.blur();
+  }
 });
 
 const sidebar=document.getElementById("sidebar");
@@ -3602,11 +3751,9 @@ function focusHash(){
 window.addEventListener("load", focusHash);
 window.addEventListener("hashchange", focusHash);
 
-function refreshIcons(root){
-  if(window.lucide && typeof window.lucide.createIcons==="function"){
-    try{ window.lucide.createIcons(); }catch(e){}
-  }
-}
+// Icons come from an inlined SVG sprite, so dynamically inserted markup needs no
+// initialisation. Kept as a no-op because several call sites still invoke it.
+function refreshIcons(){}
 
 (function(){
   function buildFnIndex(){
@@ -3697,7 +3844,7 @@ c()`;
 
     const n=fns.length;
     sumIco.className="det-summary-ico "+(n===0?"yellow":"green");
-    sumIco.innerHTML=`<i data-lucide="${n===0?"alert-triangle":"check"}"></i>`;
+    sumIco.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-${n===0?"triangle-alert":"check"}"/></svg>`;
     const scope=fileCount>1?` across ${fileCount} files`:"";
     sumTitle.textContent=n===0?"No executor functions detected":`${n} executor function${n===1?"":"s"} detected${scope}`;
 
@@ -3706,7 +3853,7 @@ c()`;
     const catList=Object.entries(catCounts).map(([c,k])=>`${k} from ${c}`).join(", ");
     sumDesc.textContent=n===0?"The scanned code does not use any known executor functions.":`Found in: ${catList}`;
 
-    let listHtml=`<div class="det-fn-list-head"><i data-lucide="list-checks"></i> Detected Functions (${n})</div>`;
+    let listHtml=`<div class="det-fn-list-head"><svg class="ic" aria-hidden="true"><use href="#i-list-checks"/></svg> Detected Functions (${n})</div>`;
     if(n===0){
       listHtml+=`<div class="det-fn-item"><span style="color:var(--text-faint);font-size:13px">No executor functions found in the scanned code.</span></div>`;
     } else {
@@ -3764,12 +3911,12 @@ c()`;
     if(!loadedFiles.length){ filesWrap.innerHTML=""; return; }
     filesWrap.innerHTML=loadedFiles.map(f=>`
       <div class="det-file-chip" data-id="${f.id}">
-        <span class="det-file-ico"><i data-lucide="file-code-2"></i></span>
+        <span class="det-file-ico"><svg class="ic" aria-hidden="true"><use href="#i-file-code-2"/></svg></span>
         <div class="det-file-meta">
           <div class="det-file-name">${esc(f.name)}</div>
           <div class="det-file-size">${fmtSize(f.size)} · ${f.lines} lines</div>
         </div>
-        <button class="det-file-remove" data-remove="${f.id}" title="Remove"><i data-lucide="x"></i></button>
+        <button class="det-file-remove" data-remove="${f.id}" title="Remove"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>`).join("");
     refreshIcons();
     filesWrap.querySelectorAll("[data-remove]").forEach(btn=>{
@@ -3830,9 +3977,9 @@ c()`;
   document.getElementById("detScriptCopy").addEventListener("click",function(){
     const text=document.getElementById("detScriptCode").textContent;
     navigator.clipboard.writeText(text).then(()=>{
-      this.innerHTML='<i data-lucide="check"></i> copied!'; this.classList.add("done");
+      this.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> copied!'; this.classList.add("done");
       refreshIcons();
-      setTimeout(()=>{ this.innerHTML='<i data-lucide="copy"></i> copy'; this.classList.remove("done"); refreshIcons(); },1500);
+      setTimeout(()=>{ this.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> copy'; this.classList.remove("done"); refreshIcons(); },1500);
     });
   });
 })();
