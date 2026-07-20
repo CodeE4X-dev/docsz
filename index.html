@@ -629,6 +629,36 @@ display:flex;align-items:center;justify-content:center;font-size:22px;
 .det-summary h3{font-size:15px;font-weight:700;margin-bottom:3px}
 .det-summary p{font-size:13px;color:var(--text-dim)}
 
+.det-opt{
+display:flex;gap:10px;align-items:flex-start;margin-top:14px;
+font-size:12.5px;color:var(--text-faint);line-height:1.5;cursor:pointer;
+border:1px solid var(--border);border-radius:9px;padding:11px 14px;background:var(--bg-alt);
+}
+.det-opt input{margin-top:2px;accent-color:var(--accent);flex-shrink:0;width:15px;height:15px}
+.det-opt b{color:var(--text-dim);font-weight:600}
+.det-report-row{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+
+/* risk grouping in the results list */
+.det-group{margin-top:16px}
+.det-group-head{
+display:flex;align-items:center;gap:9px;
+font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;
+padding:9px 14px;border-radius:9px 9px 0 0;border:1px solid var(--border);border-bottom:none;
+}
+.det-group.safe .det-group-head{color:var(--green);background:rgba(62,207,154,.07)}
+.det-group.caution .det-group-head{color:var(--orange);background:rgba(224,147,90,.07)}
+.det-group.broken .det-group-head{color:var(--red);background:rgba(240,97,109,.08)}
+.det-group-head .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;opacity:.8}
+.det-group-note{
+font-size:12px;color:var(--text-faint);line-height:1.55;
+padding:10px 14px;border:1px solid var(--border);border-bottom:none;background:var(--bg-alt);
+}
+.det-lines{font-family:var(--mono);font-size:11px;color:var(--text-faint);margin-left:8px}
+.det-lines a{color:var(--accent);text-decoration:none}
+.det-lines a:hover{text-decoration:underline}
+.det-fix{display:block;font-size:12px;color:var(--text-dim);margin-top:5px;line-height:1.5}
+.det-fix code{font-family:var(--mono);color:var(--orange);font-size:11.5px}
+
 .det-fn-list{
 background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden;
 }
@@ -950,11 +980,21 @@ Detector
 <button class="det-clear" id="detClearBtn">Clear</button>
 </div>
 
+<label class="det-opt" for="detKick">
+<input type="checkbox" id="detKick">
+<span><b>Kick the player</b> when a required function is missing. Off by default — the generated check warns and errors instead, which is enough to stop the script without ejecting anyone from the game.</span>
+</label>
+
 <div class="det-results" id="detResults">
 <div class="det-summary" id="detSummary">
 <div class="det-summary-ico green" id="detSummaryIco"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></div>
 <div><h3 id="detSummaryTitle">0 executor functions detected</h3><p id="detSummaryDesc">Scan a script to see results.</p></div>
 </div>
+<div class="det-report-row">
+<button class="tb-btn" id="detReportBtn"><svg class="ic" aria-hidden="true"><use href="#i-file-down"/></svg> Export report</button>
+<button class="tb-btn" id="detReportCopyBtn"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> Copy as Markdown</button>
+</div>
+
 <div class="det-fn-list" id="detFnList">
 <div class="det-fn-list-head"><svg class="ic" aria-hidden="true"><use href="#i-list-checks"/></svg> Detected Functions</div>
 </div>
@@ -3756,82 +3796,300 @@ window.addEventListener("hashchange", focusHash);
 function refreshIcons(){}
 
 (function(){
-  function buildFnIndex(){
-    const idx={};
+  // Behaviours that differ between the two standards, so the scan can warn about
+  // code that will work on one kind of executor and quietly misbehave on another.
+  const CONFLICTS={
+    "lz4decompress":"Takes a decompressed-size argument under UNC, but only one parameter under sUNC.",
+    "fireclickdetector":"The distance default differs — infinite under sUNC, zero under UNC. Pass it explicitly.",
+    "newcclosure":"UNC says yielding inside throws; sUNC requires yielding to work.",
+    "crypt.hash":"Supported algorithm names vary by executor. Only md5, sha1, sha256, sha384 and sha512 are universal.",
+    "crypt.encrypt":"UNC and Script-Ware define incompatible signatures and return different numbers of values.",
+    "Drawing.new":"Drawing Transparency is inverted between the standards — 1 = opaque under UNC, 0 = opaque under sUNC."
+  };
+
+  // Myth names that are not themselves entry titles, mapped to the entry that
+  // explains them.
+  const MYTH_ALIASES={
+    "setpcdvalue":"getpcdvalue",
+    "OnError":"WebSocket.OnError",
+    "OnOpen":"WebSocket.OnError",
+    "SimulationRadius":"MaxSimulationRadius"
+  };
+
+  const IDENT=/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$/;
+
+  // Only genuine executor globals belong in a compatibility check. Drawing class
+  // reference entries (Line, Text, Image, ...) and the Luau/Roblox surface
+  // (task, buffer, game:GetService) are documented here but are not things an
+  // executor either provides or withholds — indexing them produced false
+  // positives on ordinary Roblox code.
+  function buildIndex(){
+    const check={}, myths={};
     DATA.forEach(cat=>{
       cat.fns.forEach(fn=>{
-        const entry={name:fn.name,cat:cat.title,catId:cat.id,tags:fn.tags,aliases:fn.aliases||[]};
-        idx[fn.name]=entry;
-        if(fn.aliases) fn.aliases.forEach(a=>{ idx[a]=entry; });
+        const entry={name:fn.name,cat:cat.title,catId:cat.id,tags:fn.tags,
+                     aliases:fn.aliases||[],related:fn.related||[],desc:fn.desc};
+        if(fn.tags.includes("myth")){
+          if(IDENT.test(fn.name)) myths[fn.name]=entry;
+          return;
+        }
+        if(cat.id==="luau"||cat.id==="roblox"||fn.tags.includes("class")) return;
+        if(!IDENT.test(fn.name)) return;
+        check[fn.name]=entry;
+        (fn.aliases||[]).forEach(a=>{ if(IDENT.test(a)&&!check[a]) check[a]=entry; });
       });
     });
-    return idx;
-  }
-
-  function scanOne(code,idx){
-    const tokens=new Set((code.match(/[a-zA-Z_][a-zA-Z0-9_]*(?:\.[a-zA-Z_][a-zA-Z0-9_]*)*/g)||[]));
-    const hits=new Set();
-    tokens.forEach(tok=>{
-      if(idx[tok]) hits.add(idx[tok].name);
-      tok.split(".").reduce((acc,p)=>{
-        const partial=acc?acc+"."+p:p;
-        if(idx[partial]) hits.add(idx[partial].name);
-        return partial;
-      },"");
+    Object.keys(MYTH_ALIASES).forEach(k=>{
+      const target=myths[MYTH_ALIASES[k]];
+      if(target) myths[k]=target;
     });
-    return hits;
+    return {check,myths};
   }
 
-  function scanSources(sources,idx){
-    const byName=new Map();
-    const lookup={};
-    DATA.forEach(cat=>cat.fns.forEach(fn=>{ lookup[fn.name]={name:fn.name,cat:cat.title,catId:cat.id,tags:fn.tags,aliases:fn.aliases||[]}; }));
+  // Blank out comments and string literals, preserving newlines so line numbers
+  // stay accurate. Without this, `-- call hookfunction later` counts as usage.
+  function stripNoise(src){
+    const blank=s=>s.replace(/[^\n]/g," ");
+    let out="",i=0;
+    const n=src.length;
+    while(i<n){
+      const c=src[i];
+      const longOpen=(at)=>/^\[(=*)\[/.exec(src.slice(at,at+40));
+      if(c==="-"&&src[i+1]==="-"){
+        const m=longOpen(i+2);
+        if(m){
+          const close="]"+m[1]+"]";
+          const end=src.indexOf(close,i+2+m[0].length);
+          const stop=end===-1?n:end+close.length;
+          out+=blank(src.slice(i,stop)); i=stop; continue;
+        }
+        let end=src.indexOf("\n",i); if(end===-1) end=n;
+        out+=blank(src.slice(i,end)); i=end; continue;
+      }
+      if(c==="["){
+        const m=longOpen(i);
+        if(m){
+          const close="]"+m[1]+"]";
+          const end=src.indexOf(close,i+m[0].length);
+          const stop=end===-1?n:end+close.length;
+          out+=blank(src.slice(i,stop)); i=stop; continue;
+        }
+      }
+      if(c==='"'||c==="'"){
+        let j=i+1;
+        while(j<n){
+          if(src[j]==="\\"){ j+=2; continue; }
+          if(src[j]===c||src[j]==="\n") break;
+          j++;
+        }
+        const stop=Math.min(j+1,n);
+        out+=blank(src.slice(i,stop)); i=stop; continue;
+      }
+      out+=c; i++;
+    }
+    return out;
+  }
+
+  // Names the file declares itself. `local request = ...` is not the executor's.
+  function localNames(code){
+    const set=new Set();
+    const re=/\blocal\s+(?:function\s+([A-Za-z_]\w*)|([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*))/g;
+    let m;
+    while((m=re.exec(code))){
+      if(m[1]) set.add(m[1]);
+      else if(m[2]) m[2].split(",").forEach(s=>set.add(s.trim()));
+    }
+    return set;
+  }
+
+  function scanSources(sources,index){
+    const found=new Map();
     sources.forEach(src=>{
-      const hits=scanOne(src.code,idx);
-      hits.forEach(name=>{
-        if(!byName.has(name)) byName.set(name,{...lookup[name],sources:new Set()});
-        byName.get(name).sources.add(src.label);
+      const clean=stripNoise(src.code);
+      const locals=localNames(clean);
+      clean.split("\n").forEach((line,li)=>{
+        const toks=line.match(/[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*/g)||[];
+        toks.forEach(tok=>{
+          const parts=tok.split(".");
+          if(locals.has(parts[0])) return;
+          for(let k=parts.length;k>=1;k--){
+            const cand=parts.slice(0,k).join(".");
+            const entry=index.check[cand]||index.myths[cand];
+            if(!entry) continue;
+            if(!found.has(entry.name)){
+              found.set(entry.name,{...entry,used:cand,sources:new Set(),lines:[]});
+            }
+            const rec=found.get(entry.name);
+            rec.sources.add(src.label);
+            if(rec.lines.length<12) rec.lines.push({file:src.label,line:li+1});
+            break;
+          }
+        });
       });
     });
-    return Array.from(byName.values()).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name));
+    return [...found.values()];
+  }
+
+  // Safe to rely on / feature-detect first / will not work.
+  function riskOf(e){
+    if(e.tags.includes("myth")) return "broken";
+    if(e.tags.includes("nonstandard")) return "caution";
+    if(e.tags.includes("deprecated")) return "caution";
+    return "safe";
+  }
+
+  // UNC-only entries are exactly the set sUNC dropped.
+  function droppedBySunc(e){
+    return e.tags.includes("unc") && !e.tags.includes("sunc") && !e.tags.includes("nonstandard");
+  }
+
+  function groupResults(fns){
+    const order={broken:0,caution:1,safe:2};
+    const groups={broken:[],caution:[],safe:[]};
+    fns.forEach(f=>groups[riskOf(f)].push(f));
+    Object.values(groups).forEach(g=>g.sort((a,b)=>a.name.localeCompare(b.name)));
+    return {groups,order};
   }
 
   function tagBadge(t){
-    if(t==="sunc") return `<span class="tag alive" style="font-size:10px">sUNC</span>`;
-    if(t==="unc")  return `<span class="tag gone" style="font-size:10px">UNC</span>`;
+    const m=TAG_META[t];
+    if(!m) return "";
+    if(t==="unc"||t==="sunc"||t==="nonstandard"||t==="myth"||t==="deprecated"){
+      return `<span class="ftag ${m.cls}">${m.label}</span>`;
+    }
     return "";
   }
 
-  function generateScript(fns,fileCount){
-    if(!fns.length) return "";
-    const listLines=fns.map(f=>`\t\t"${f.name}",`).join("\n");
-    return `local function c()
-\tlocal e=(identifyexecutor and identifyexecutor())or(getexecutorname and getexecutorname())or"Unknown Executor"
-\tlocal g=(getfenv and getfenv(0))or _G
-\tlocal function r(p)
-\t\tlocal n=g
-\t\tfor k in p:gmatch("[^.]+")do
-\t\t\tif type(n)~="table" and type(n)~="userdata" then return nil end
-\t\t\tn=n[k]
-\t\t\tif n==nil then return nil end
-\t\tend
-\t\treturn n
-\tend
-\tlocal t={
-${listLines}
-\t}
-\tlocal m={}
-\tfor _,v in ipairs(t)do
-\t\tif r(v)==nil then m[#m+1]=v end
-\tend
-\tif #m>0 then
-\t\tlocal s=("This Script does not support %s Executor!\\nMissing %d function%s: %s"):format(e,#m,#m==1 and "" or "s",table.concat(m,", "))
-\t\tlocal l=game:GetService("Players").LocalPlayer
-\t\tif l then l:Kick(s) end
-\t\terror(s,0)
-\tend
+  function luaList(groups,indent){
+    return groups.map(g=>`${indent}{ ${g.map(n=>JSON.stringify(n)).join(", ")} },`).join("\n");
+  }
+
+  function generateScript(fns){
+    const usable=fns.filter(f=>riskOf(f)!=="broken");
+    if(!usable.length) return "";
+
+    // Each entry becomes an alias group: the canonical name first, then every
+    // spelling that would serve just as well.
+    const required=usable.filter(f=>riskOf(f)==="safe").map(f=>[f.name,...f.aliases]);
+    const optional=usable.filter(f=>riskOf(f)==="caution").map(f=>[f.name,...f.aliases]);
+    const kick=document.getElementById("detKick").checked;
+
+    const kickBlock=kick
+      ? `    local player = game:GetService("Players").LocalPlayer\n`
+        + `    if player then player:Kick(message) end\n`
+        + `    `
+      : `    `;
+
+    return `-- Compatibility check
+-- Generated from the functions this script actually uses.
+
+local REQUIRED = {
+${luaList(required,"    ")}
+}
+
+local OPTIONAL = {
+${optional.length?luaList(optional,"    "):"    -- none"}
+}
+
+-- getgenv() is the executor's own global table. _G is a shared table, not the
+-- global environment, so it is not a valid fallback here.
+local function environment()
+    if getgenv then return getgenv() end
+    if getfenv then return getfenv(0) end
+    return _ENV
 end
-c()`;
+
+local function resolve(path)
+    local node = environment()
+    for key in path:gmatch("[^.]+") do
+        if type(node) ~= "table" and type(node) ~= "userdata" then return nil end
+        local ok, value = pcall(function() return node[key] end)
+        if not ok or value == nil then return nil end
+        node = value
+    end
+    return node
+end
+
+-- A group is satisfied by any of its spellings, not just the first.
+local function firstAvailable(group)
+    for _, name in ipairs(group) do
+        if resolve(name) ~= nil then return name end
+    end
+    return nil
+end
+
+local executor = (identifyexecutor and identifyexecutor())
+    or (getexecutorname and getexecutorname())
+    or "an unidentified executor"
+
+local missing, shimmed = {}, {}
+local env = environment()
+
+for _, group in ipairs(REQUIRED) do
+    local canonical = group[1]
+    local available = firstAvailable(group)
+    if not available then
+        missing[#missing + 1] = canonical
+    elseif available ~= canonical and not canonical:find("%.") then
+        -- point the canonical name at whichever variant this executor ships
+        env[canonical] = resolve(available)
+        shimmed[#shimmed + 1] = canonical .. " -> " .. available
+    end
+end
+
+for _, group in ipairs(OPTIONAL) do
+    if not firstAvailable(group) then
+        warn(("[compat] optional function unavailable: %s"):format(group[1]))
+    end
+end
+
+if #shimmed > 0 then
+    warn(("[compat] aliased %d function(s): %s"):format(#shimmed, table.concat(shimmed, ", ")))
+end
+
+if #missing > 0 then
+    local message = ("This script needs %d function(s) %s does not provide: %s")
+        :format(#missing, executor, table.concat(missing, ", "))
+    warn(message)
+${kickBlock}error(message, 0)
+end`;
+  }
+
+  const GROUP_META={
+    broken:{icon:"octagon-alert",label:"Will not work",
+      note:"These names do not exist, or were removed from the engine. Each one links to what to use instead."},
+    caution:{icon:"triangle-alert",label:"Feature-detect first",
+      note:"Non-standard or deprecated. A single vendor implements these, so guard them with <code>if fn then</code> before calling."},
+    safe:{icon:"check",label:"Specified",
+      note:"Covered by UNC or sUNC. The generated check verifies each of these, accepting any documented alias."}
+  };
+
+  let lastScan=null;
+
+  function lineLinks(f){
+    if(!f.lines.length) return "";
+    const shown=f.lines.slice(0,6)
+      .map(l=>`${esc(l.file)}:${l.line}`)
+      .join(", ");
+    const more=f.lines.length>6?` +${f.lines.length-6} more`:"";
+    return `<span class="det-lines">${shown}${more}</span>`;
+  }
+
+  function fixHint(f){
+    const bits=[];
+    if(riskOf(f)==="broken"){
+      const alt=(f.related||[]).filter(r=>r&&r!==f.name).slice(0,3);
+      bits.push(alt.length
+        ? `Use <code>${alt.map(esc).join("</code>, <code>")}</code> instead.`
+        : `No replacement — remove this call.`);
+    }
+    if(droppedBySunc(f)){
+      bits.push(`Removed from sUNC, so modern executors may not ship it.`);
+    }
+    if(CONFLICTS[f.name]){
+      bits.push(esc(CONFLICTS[f.name]));
+    }
+    return bits.length?`<span class="det-fix">${bits.join(" ")}</span>`:"";
   }
 
   function renderResults(fns,fileCount){
@@ -3842,39 +4100,90 @@ c()`;
     const fnList=document.getElementById("detFnList");
     const scriptCode=document.getElementById("detScriptCode");
 
+    const {groups}=groupResults(fns);
     const n=fns.length;
-    sumIco.className="det-summary-ico "+(n===0?"yellow":"green");
-    sumIco.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-${n===0?"triangle-alert":"check"}"/></svg>`;
+    const broken=groups.broken.length, caution=groups.caution.length;
+    lastScan={fns,groups,fileCount};
+
+    const tone=broken?"red":(caution?"yellow":(n?"green":"yellow"));
+    sumIco.className="det-summary-ico "+tone;
+    sumIco.innerHTML=`<svg class="ic" aria-hidden="true"><use href="#i-${broken?"octagon-alert":(n?(caution?"triangle-alert":"check"):"triangle-alert")}"/></svg>`;
+
     const scope=fileCount>1?` across ${fileCount} files`:"";
-    sumTitle.textContent=n===0?"No executor functions detected":`${n} executor function${n===1?"":"s"} detected${scope}`;
+    sumTitle.textContent=n===0
+      ? "No executor functions detected"
+      : `${n} executor function${n===1?"":"s"} detected${scope}`;
 
-    const catCounts={};
-    fns.forEach(f=>{ catCounts[f.cat]=(catCounts[f.cat]||0)+1; });
-    const catList=Object.entries(catCounts).map(([c,k])=>`${k} from ${c}`).join(", ");
-    sumDesc.textContent=n===0?"The scanned code does not use any known executor functions.":`Found in: ${catList}`;
+    const parts=[];
+    if(broken) parts.push(`${broken} that will not work`);
+    if(caution) parts.push(`${caution} needing a feature check`);
+    if(groups.safe.length) parts.push(`${groups.safe.length} specified`);
+    sumDesc.textContent=n===0
+      ? "The scanned code uses no executor globals. Comments, strings and local variables are excluded from the scan."
+      : parts.join(" · ");
 
-    let listHtml=`<div class="det-fn-list-head"><svg class="ic" aria-hidden="true"><use href="#i-list-checks"/></svg> Detected Functions (${n})</div>`;
+    let html=`<div class="det-fn-list-head"><svg class="ic" aria-hidden="true"><use href="#i-list-checks"/></svg> Detected Functions (${n})</div>`;
     if(n===0){
-      listHtml+=`<div class="det-fn-item"><span style="color:var(--text-faint);font-size:13px">No executor functions found in the scanned code.</span></div>`;
+      html+=`<div class="det-fn-item"><span style="color:var(--text-faint);font-size:13px">Nothing found. If you expected a hit, check that the call is not inside a comment or string.</span></div>`;
     } else {
-      fns.forEach(f=>{
-        const badges=f.tags.map(tagBadge).join(" ");
-        const aliasHint=f.aliases.length?`<span style="font-size:11px;color:var(--text-faint);font-family:var(--mono);margin-left:8px">aka ${f.aliases.join(", ")}</span>`:"";
-        const srcHint=(fileCount>1 && f.sources)?`<span class="det-fn-src">${esc(Array.from(f.sources).join(", "))}</span>`:"";
-        listHtml+=`<div class="det-fn-item">
-          <span class="det-fn-name">${esc(f.name)}</span>${aliasHint}
-          ${srcHint}
-          <span class="det-fn-tags">${badges}</span>
-          <span class="det-fn-cat">${esc(f.cat)}</span>
-        </div>`;
+      ["broken","caution","safe"].forEach(key=>{
+        const list=groups[key];
+        if(!list.length) return;
+        const meta=GROUP_META[key];
+        html+=`<div class="det-group ${key}">
+          <div class="det-group-head"><svg class="ic" aria-hidden="true"><use href="#i-${meta.icon}"/></svg> ${meta.label}<span class="cnt">${list.length}</span></div>
+          <div class="det-group-note">${meta.note}</div>`;
+        list.forEach(f=>{
+          const badges=f.tags.map(tagBadge).join(" ");
+          const aliasHint=f.aliases.length?`<span style="font-size:11px;color:var(--text-faint);font-family:var(--mono);margin-left:8px">aka ${esc(f.aliases.join(", "))}</span>`:"";
+          html+=`<div class="det-fn-item">
+            <div style="flex:1;min-width:0">
+              <a class="det-fn-name" href="#${fnId(f.catId,f.name)}">${esc(f.name)}</a>${aliasHint}${lineLinks(f)}
+              ${fixHint(f)}
+            </div>
+            <span class="det-fn-tags">${badges}</span>
+            <span class="det-fn-cat">${esc(f.cat)}</span>
+          </div>`;
+        });
+        html+=`</div>`;
       });
     }
-    fnList.innerHTML=listHtml;
+    fnList.innerHTML=html;
 
-    scriptCode.textContent=generateScript(fns,fileCount);
+    const script=generateScript(fns);
+    scriptCode.textContent=script||"-- Nothing to check: no specified executor functions were used.";
     res.classList.add("show");
-    refreshIcons();
     res.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  // F5 — a report you can paste into an issue or hand to an LLM.
+  function buildReport(){
+    if(!lastScan) return "";
+    const {groups,fileCount}=lastScan;
+    const L=[];
+    L.push("# Executor compatibility report","");
+    L.push(`Scanned ${fileCount} source${fileCount===1?"":"s"}. Comments, string literals and locally declared names were excluded.`,"");
+    [["broken","Will not work"],["caution","Feature-detect first"],["safe","Specified"]].forEach(([key,label])=>{
+      const list=groups[key];
+      if(!list.length) return;
+      L.push(`## ${label} (${list.length})`,"");
+      list.forEach(f=>{
+        const where=f.lines.slice(0,6).map(l=>`${l.file}:${l.line}`).join(", ");
+        L.push(`- \`${f.name}\` — ${f.cat}${where?` (${where})`:""}`);
+        if(key==="broken"){
+          const alt=(f.related||[]).filter(r=>r&&r!==f.name).slice(0,3);
+          L.push(`  - ${alt.length?`Use \`${alt.join("`, `")}\` instead.`:"No replacement — remove this call."}`);
+        }
+        if(droppedBySunc(f)) L.push(`  - Removed from sUNC; modern executors may not ship it.`);
+        if(CONFLICTS[f.name]) L.push(`  - ${CONFLICTS[f.name]}`);
+      });
+      L.push("");
+    });
+    const script=generateScript(lastScan.fns);
+    if(script){
+      L.push("## Generated compatibility check","","```lua",script,"```","");
+    }
+    return L.join("\n");
   }
 
   const panel=document.getElementById("detPanel");
@@ -3955,15 +4264,41 @@ c()`;
     fileInput.value="";
   });
 
-  const idx=buildFnIndex();
+  const idx=buildIndex();
 
-  document.getElementById("detScanBtn").addEventListener("click",()=>{
+  function runScan(){
     const sources=loadedFiles.map(f=>({label:f.name,code:f.code}));
     const pasted=codeArea.value.trim();
     if(pasted) sources.push({label:"pasted code",code:pasted});
     if(!sources.length){ codeArea.focus(); return; }
-    const fns=scanSources(sources,idx);
-    renderResults(fns,sources.length);
+    renderResults(scanSources(sources,idx),sources.length);
+  }
+
+  document.getElementById("detScanBtn").addEventListener("click",runScan);
+  // toggling the kick option changes the generated script, so re-render
+  document.getElementById("detKick").addEventListener("change",()=>{ if(lastScan) runScan(); });
+
+  document.getElementById("detReportBtn").addEventListener("click",()=>{
+    const md=buildReport();
+    if(!md) return;
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));
+    a.download="executor-compatibility-report.md";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById("detReportCopyBtn").addEventListener("click",function(){
+    const md=buildReport();
+    if(!md) return;
+    navigator.clipboard.writeText(md).then(()=>{
+      this.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> Copied';
+      this.classList.add("done");
+      setTimeout(()=>{
+        this.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg> Copy as Markdown';
+        this.classList.remove("done");
+      },1500);
+    });
   });
 
   document.getElementById("detClearBtn").addEventListener("click",()=>{
