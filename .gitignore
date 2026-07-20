@@ -1,0 +1,8 @@
+# personal scripts, not part of the docs
+a.py
+
+# editor / OS noise
+.vscode/
+.DS_Store
+Thumbs.db
+*.bak

@@ -1,0 +1,38 @@
+# Roblox Executor & Luau API Reference
+
+> Function reference for Roblox script executors: the UNC and sUNC standards, vendor
+> extensions, the Luau runtime, and commonly-cited functions that do not exist.
+> 174 entries across 24 categories, each traced to a primary source.
+
+## Docs
+
+- [Full API reference (Markdown)](https://raw.githubusercontent.com/CodeE4X-dev/docsz/main/luau-executor-api.md): every entry with signature, parameters, caveats and examples
+- [Browsable reference](https://codee4x-dev.github.io/docsz/): searchable single-page site with a compatibility scanner
+- [Repository](https://github.com/CodeE4X-dev/docsz): source and contribution guide
+
+## Categories
+
+- Closures (12): Create, identify and hook Luau closures — the foundation of almost every executor script.
+- Debug Library (12): Executor extensions to Luau's debug library — read and write bytecode constants, upvalues, protos and stack frames.
+- Metatables (5): Elevated access to locked metatables — read, write, and unfreeze what Roblox protects.
+- Environment & Garbage Collector (5): Reach the executor's globals, the game's globals, the Luau registry, and every live object on the heap.
+- Scripts (9): Enumerate scripts, read their bytecode, and reach into their environments.
+- Reflection (6): Read and write properties Roblox hides from scripts, and control the thread's security level.
+- Instances (10): Interact with game objects — fire their events, read protected containers, and hide your own UI.
+- Signals (4): Inspect, fire and replicate RBXScriptSignals — how remote spies and event hooks are built.
+- Instance Cache (3): Manipulate the internal Instance cache that maps engine objects to Lua references.
+- Drawing & Render (15): Draw shapes and text directly over the game window — the foundation of every ESP and overlay.
+- Encoding & Compression (4): Base64 and LZ4 as bare globals — the only encoding surface sUNC kept.
+- Crypt Library (5): AES and hashing from the UNC era. sUNC deliberately removed all of this — read the notice below before relying on it.
+- Filesystem (11): Read and write inside the executor's sandboxed workspace folder.
+- Input Simulation (12): Dispatch real mouse and keyboard input on the user's behalf. Removed from sUNC — UNC-era only.
+- Console (rconsole) (9): Drive a separate console window for logging. UNC-era; removed from sUNC.
+- HTTP & Network (2): Make real HTTP requests from the client — and understand the identifying headers executors attach to them.
+- WebSocket (1): Open a persistent two-way connection to a server. Client only — you cannot host with this.
+- RakNet / Packet Layer (6): Raw packet access to Roblox's RakNet transport. Vendor-specific and rare — read the naming warning first.
+- Actors & Parallel Luau (10): Reach into the separate Lua VMs that Actor instances create. Vendor extensions — neither UNC nor sUNC covers any of this.
+- Miscellaneous (11): Clipboard, teleport queues, FPS control and other utilities that resist categorisation.
+- Vendor Namespaces (5): Executor-prefixed APIs. Most of today's standard globals were standardized out of these — worth knowing because old scripts still call them.
+- Luau Runtime (5): The language itself — what Roblox's Luau removed from Lua 5.1, and the libraries you actually write scripts with.
+- Roblox API for Executors (4): Engine APIs executor scripts lean on — including one that almost everyone misidentifies.
+- Myths & Non-Existent Functions (8): Names that circulate widely in scripts and tutorials but are not real. Each entry says what to use instead.
