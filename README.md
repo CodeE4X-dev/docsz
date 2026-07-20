@@ -62,45 +62,37 @@ LLMs are unreliable on executor APIs. They confidently produce `raknet.send(...)
 removed functions as current, and invent plausible signatures. Giving the model this
 reference fixes that.
 
-### Claude Code
+### Claude Code — one command
 
-Install it as a skill so it loads automatically whenever you work on Luau:
+**macOS / Linux**
 
 ```bash
-mkdir -p ~/.claude/skills/luau-executor
-curl -fsSL https://raw.githubusercontent.com/CodeE4X-dev/docsz/main/luau-executor-api.md \
-  -o ~/.claude/skills/luau-executor/REFERENCE.md
+curl -fsSL https://raw.githubusercontent.com/CodeE4X-dev/docsz/main/skill/install.sh | bash
 ```
 
-Then create `~/.claude/skills/luau-executor/SKILL.md`:
-
-```markdown
----
-name: luau-executor
-description: >
-  Reference for Roblox script executor APIs — UNC and sUNC standards, vendor extensions,
-  the Luau runtime, and functions that do not exist. Use whenever writing, reviewing or
-  debugging Luau executor scripts, or when asked about hookfunction, getgenv, Drawing,
-  request, filtergc, actors, or any executor global.
----
-
-Read `REFERENCE.md` in this skill directory before answering.
-
-Rules:
-- Never use a function that is not in the reference. If unsure, say so.
-- Check the tag first. `Non-standard` means feature-detect before calling.
-  `Does not exist` means use the stated alternative instead.
-- Where UNC and sUNC disagree, say so rather than picking one silently.
-```
-
-On Windows PowerShell:
+**Windows PowerShell**
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.claude\skills\luau-executor" | Out-Null
-Invoke-WebRequest `
-  -Uri "https://raw.githubusercontent.com/CodeE4X-dev/docsz/main/luau-executor-api.md" `
-  -OutFile "$HOME\.claude\skills\luau-executor\REFERENCE.md"
+irm https://raw.githubusercontent.com/CodeE4X-dev/docsz/main/skill/install.ps1 | iex
 ```
+
+Add `--project` (bash) or `-Project` (PowerShell) to install into `./.claude/skills`
+for one repository instead of your home directory.
+
+Restart Claude Code and run `/skills` to confirm it registered.
+
+**It activates on its own** — you do not need to invoke it. Claude picks a skill by
+matching the task against every installed skill's `description`, and this one lists
+the function names, file types and topics that show up in Luau work. Ask it to write
+a remote spy, open a `.luau` file, or mention `hookmetamethod`, and it loads.
+
+To force it: `/luau-executor`.
+
+**Why it does not bloat your context:** `SKILL.md` is ~9 KB and holds the rules that
+prevent the most common mistakes — the fabricated function names, the places UNC and
+sUNC contradict each other, and the gotchas that silently break scripts. The full
+159 KB reference sits in `references/REFERENCE.md` and is grepped on demand, so a
+session only pays for the entries actually needed.
 
 ### Cursor
 
